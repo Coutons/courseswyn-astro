@@ -188,6 +188,12 @@ export const POST_SPECS = {
     category: 'SECURITY',
     kicker: 'REVIEWED \u00b7 UPDATED NOV 2026',
   },
+  'comptia-security-plus-certification-guide': {
+    keyword: 'SEC+',
+    lines: ['CompTIA Security+', 'Courses & Exam Guide'],
+    category: 'CERTIFICATION',
+    kicker: 'SY0-801 \u00b7 5 DOMAINS \u00b7 CAREERS',
+  },
   'best-ai-certification-courses-udemy': {
     keyword: 'CERT',
     lines: ['AI Certification', 'Courses Ranked'],
