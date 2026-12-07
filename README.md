@@ -1,12 +1,13 @@
 # CoursesWyn — Verified Udemy Coupons & Expert Course Reviews
 
-> **1,468 Udemy coupons verified daily** — 100% OFF promo codes, expert reviews & savings guides. 72 in-depth course audits across AI, Web Dev, Cloud & more.
+> **1,536 Udemy coupons verified daily** — 100% OFF promo codes, expert reviews & savings guides. 74 in-depth course audits across AI, Web Dev, Cloud, Data & more.
 > Built with Astro 7.4 + React 19.2 + custom CSS. Featured in the Official Astro Showcase.
+> Editor: [Andrew Derek](https://github.com/Coutons) — lead course analyst. See [how we verify coupons](https://courseswyn.com/how-we-test-and-verify-udemy-coupons).
 
 <p align="center">
   <a href="https://courseswyn.com"><img src="https://img.shields.io/badge/CoursesWyn.com-Verified_Udemy_Coupons-FF5D01?style=for-the-badge&logo=udemy&logoColor=white" alt="Live Site"></a>
-  <a href="https://courseswyn.com/udemy-coupon-code"><img src="https://img.shields.io/badge/1,500%2B_Coupons_Verified-100%25_Tested-38B2AC?style=for-the-badge" alt="Active Coupons"></a>
-  <a href="https://courseswyn.com/blog"><img src="https://img.shields.io/badge/72_Expert_Reviews-No_Affiliate_Bias-A435F0?style=for-the-badge" alt="Expert Reviews"></a>
+  <a href="https://courseswyn.com/udemy-coupon-code"><img src="https://img.shields.io/badge/1%2C536_Coupons_Verified-100%25_Tested-38B2AC?style=for-the-badge" alt="Active Coupons"></a>
+  <a href="https://courseswyn.com/blog"><img src="https://img.shields.io/badge/74_Expert_Reviews-No_Affiliate_Bias-A435F0?style=for-the-badge" alt="Expert Reviews"></a>
   <a href="https://courseswyn.com/categories"><img src="https://img.shields.io/badge/12_Categories_Browse-By_Topic-BC52EE?style=for-the-badge" alt="Browse Categories"></a>
 </p>
 
@@ -52,10 +53,10 @@
 
 [CoursesWyn](https://courseswyn.com) is an independent platform providing **verified Udemy promo codes**, **expert course reviews**, and **structured career roadmaps**. Every coupon is manually tested before publishing — expired deals are purged within 4 hours.
 
-- **1,500 verified coupons** — manually verified, updated daily with 100% OFF and limited-time discounts
-- **72 in-depth expert reviews** — opinionated audits covering AI engineering, agentic AI, web development, cloud computing, data science, and business
+- **1,536 verified coupons** — manually verified, updated daily with 100% OFF and limited-time discounts
+- **74 in-depth expert reviews** — opinionated audits covering AI engineering, agentic AI, web development, cloud computing, Power BI, data science, and business
 - **12 categories** — browse by topic at [courseswyn.com/categories](https://courseswyn.com/categories)
-- **467 instructor profiles** — top-rated educators with curated course collections at [courseswyn.com/instructors](https://courseswyn.com/instructors)
+- **337 instructor profiles** — top-rated educators with curated course collections at [courseswyn.com/instructors](https://courseswyn.com/instructors)
 - **Real-time search** — Fuse.js powered instant search across all deals and reviews at [courseswyn.com/search](https://courseswyn.com/search)
 - **Featured** in the Official Astro Showcase for high-performance implementation
 
@@ -69,13 +70,13 @@ We don't just aggregate links — we audit every course. Our mission is to prote
 - **No Affiliate Bias**: Rankings based on curriculum quality and instructor credibility, not commission
 - **Daily Updates**: Fresh deals added every day. Price drops, flash sales, and new 100% OFF coupons tracked in real time
 - **Career Roadmaps**: Structured learning paths across AI engineering, web development, cloud, and data science — from beginner to job-ready
-- **Expert Reviews**: 72 opinionated deep-dives with curriculum analysis, instructor background checks, and alternative recommendations
+- **Expert Reviews**: 74 opinionated deep-dives with curriculum analysis, instructor background checks, and alternative recommendations
 
 ---
 
 ## Expert Course Reviews
 
-Browse all [72 expert reviews](https://courseswyn.com/blog) with opinionated rankings across every major category.
+Browse all [74 expert reviews](https://courseswyn.com/blog) with opinionated rankings across every major category.
 
 ### AI, Agents & LLM Engineering
 
@@ -196,12 +197,12 @@ Browse all 12 categories at [courseswyn.com/categories](https://courseswyn.com/c
 
 | Metric | Value |
 |---|---|
-| Active Coupons | 1,500 verified daily |
-| Expert Reviews | 72 in-depth audits |
-| Instructor Profiles | 467 ranked |
+| Active Coupons | 1,536 in catalogue, checked daily |
+| Expert Reviews | 74 in-depth audits |
+| Instructor Profiles | 337 ranked |
 | Course Categories | 12 topics |
 | Update Frequency | Daily (4-hour expiry purge) |
-| Learners Served | 150K+ worldwide |
+| Verification | Codes re-tested every day since 2024 |
 | Lighthouse Score | 95+ (All Categories) |
 | Tech Stack | Astro 7.4, React 19.2, custom CSS |
 
@@ -262,7 +263,7 @@ npm run mode:restore  # restore the last backup
 | **React 19.2** | Interactive UI components (deal cards, search, comparison tables) |
 | **Custom CSS** | Neo-Brutalist design system (CSS variables, no framework) |
 | **MDX + Content Layer** | Blog with schema-validated frontmatter |
-| **Fuse.js** | Client-side fuzzy search across 1,468+ deals |
+| **Fuse.js** | Client-side fuzzy search across 1,536 deals |
 | **GitHub Actions + Pages** | CI build and deployment (see `.github/workflows/deploy.yml`) |
 | **Schema.org (LD+JSON)** | Automated rich snippets for every page |
 | **astro-seo** | Per-page meta tags, OG images, and canonical URLs |
@@ -282,9 +283,9 @@ npm run mode:restore  # restore the last backup
 | `/categories/[category]` | Single category archive |
 | `/topics` | Browse by topic (AI, Web Dev, Cloud, etc.) |
 | `/topics/[topic]` | Single topic archive |
-| `/instructors` | Instructor leaderboard (467 ranked) |
+| `/instructors` | Instructor leaderboard (337 ranked) |
 | `/instructor/[instructor]` | Single instructor profile |
-| `/blog` | 72 expert course reviews and guides |
+| `/blog` | 74 expert course reviews and guides |
 | `/blog/[slug]` | Single review / guide |
 | `/popular` | Most popular deals |
 | `/search` | Instant full-text search |
@@ -316,6 +317,18 @@ npm run mode:restore  # restore the last backup
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=Coutons/courseswyn-astro&type=Date)](https://star-history.com/#Coutons/courseswyn-astro&Date)
+
+---
+
+## Editor & Verification
+
+Guides are edited by **Andrew Derek**, lead course analyst and maintainer of
+CoursesWyn. His verifiable profiles and working methods:
+
+- GitHub: [github.com/Coutons](https://github.com/Coutons)
+- About: [courseswyn.com/about](https://courseswyn.com/about)
+- Coupon testing method: [courseswyn.com/how-we-test-and-verify-udemy-coupons](https://courseswyn.com/how-we-test-and-verify-udemy-coupons)
+- Editorial corrections: [courseswyn.com/contact](https://courseswyn.com/contact)
 
 ---
 

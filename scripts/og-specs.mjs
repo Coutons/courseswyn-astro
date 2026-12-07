@@ -250,6 +250,12 @@ export const POST_SPECS = {
     category: 'DATA',
     kicker: 'MYSQL \u00b7 POSTGRES \u00b7 DESIGN',
   },
+  'best-power-bi-course-on-udemy': {
+    keyword: 'PBI',
+    lines: ['Best Power BI', 'Course on Udemy'],
+    category: 'POWER BI',
+    kicker: 'PL-300 \u00b7 DAX \u00b7 FABRIC',
+  },
   'best-udemy-mlops-courses-2026': {
     keyword: 'MLOPS',
     lines: ['MLOps Courses', 'Tested & Ranked'],
@@ -527,6 +533,12 @@ export const PAGE_SPECS = {
     lines: ['How We Verify', 'Every Coupon'],
     category: 'METHODOLOGY',
     kicker: 'OUR TESTING STANDARD',
+  },
+  'og-author-andrew': {
+    keyword: 'AD',
+    lines: ['Andrew Derek', 'Course Analyst'],
+    category: 'AUTHOR',
+    kicker: 'EDITOR \u00b7 COURSESWYN',
   },
   'og-vouchers-certification': {
     keyword: 'CERT',

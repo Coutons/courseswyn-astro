@@ -10,7 +10,7 @@ interface FeedItem { title: string; slug: string; cat: string; pct: number; time
 // Optional SEO/AIO/GEO extras. Pages that need richer structured data (author,
 // dates, speakable, entity mentions, extra @graph nodes) pass a single `seo`
 // object. Every field is optional so existing comparison pages are unchanged.
-interface SeoAuthor { name: string; url?: string; jobTitle?: string; description?: string }
+interface SeoAuthor { '@id'?: string; name?: string; url?: string; jobTitle?: string; description?: string }
 interface SeoExtras {
   image?: string;
   type?: string;
@@ -152,6 +152,14 @@ if (extraGraph.length) structuredData['@graph'].push(...extraGraph);
         </div>
       </header>
 
+      {(author || dateModified) && (
+        <p class="cv-byline">
+          {author && <>Reviewed by <a href="/author/andrew-derek/">{author.name || 'Andrew Derek'}</a> · Lead Course Analyst</>}
+          {dateModified && <> · Last checked {dateModified}</>}
+          {' · '}<a href="/how-we-test-and-verify-udemy-coupons">How we verify</a>
+        </p>
+      )}
+
       <slot />
 
       <section class="cc-section cc-faq" id="faq" aria-labelledby="faq-title" style="scroll-margin-top:1.5rem;">
@@ -197,6 +205,9 @@ if (extraGraph.length) structuredData['@graph'].push(...extraGraph);
 
 <style>
   .cc-root { background: var(--bg); padding: 2rem 1rem 4rem; }
+  .cv-byline { margin: 1rem 0 0; color: var(--muted); font-family: var(--font-mono); font-size: .72rem; line-height: 1.6; }
+  .cv-byline a { color: var(--brand); text-decoration: none; }
+  .cv-byline a:hover { text-decoration: underline; }
   .cc-container { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
   .dh-hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 2.5rem; align-items: center; }
   .dh-hero-badge { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.78rem; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; margin-bottom: 1.25rem; }

@@ -7,7 +7,7 @@ updatedAt: 2026-11-02T09:00:00.000Z
 videoUploadDate: 2024-10-08T15:16:01.000Z
 slug: "best-aws-ai-courses-udemy-2026"
 author: "Andrew Derek"
-authorBio: "Andrew Derek is a senior edtech analyst with 8+ years of experience evaluating online learning platforms. He has analyzed 500+ Udemy courses, interviewed 50+ instructors, and helped 10,000+ learners choose the right courses."
+authorBio: "Andrew Derek is the lead course analyst and editor of CoursesWyn. He maintains a verified Udemy coupon catalogue, writes data-backed course reviews, and cross-checks certification facts against official sources such as Microsoft Learn and CompTIA."
 image: /assets/images/best-aws-ai-courses-udemy-2026.jpg
 tags:
   - AWS AI

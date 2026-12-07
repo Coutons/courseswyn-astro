@@ -1,0 +1,165 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+import { readDeals } from "../../../lib/store";
+import instructors from "../../../data/instructors.json";
+import { formatDateWIB, toISODateWIB } from "../../../lib/date";
+
+const siteUrl = "https://courseswyn.com";
+const canonical = `${siteUrl}/author/andrew-derek/`;
+const title = "Andrew Derek — Lead Course Analyst & Editor | CoursesWyn";
+const description = "Andrew Derek is the lead course analyst and editor at CoursesWyn. He maintains a verified Udemy coupon catalogue and writes data-backed course guides and certification reviews.";
+
+// Biografi sengaja tanpa angka: angka diambil dari data saat build agar tidak basi.
+const bio = "Andrew Derek is the lead course analyst and editor of CoursesWyn. He maintains a verified Udemy coupon catalogue, writes data-backed course reviews, and cross-checks certification facts against official sources such as Microsoft Learn and CompTIA. Every guide shows a dated 'How we checked' section, and corrections are handled through the site's contact page.";
+
+const allDeals = await readDeals();
+const dealCount = allDeals.length;
+const instructorCount = Object.keys(instructors).length;
+const allPosts = await getCollection("blog");
+const posts = allPosts
+  .filter((p: any) => !p.data.author || p.data.author === "Andrew Derek")
+  .sort((a: any, b: any) => {
+    const da = a.data.updatedAt || a.data.pubDate;
+    const db = b.data.updatedAt || b.data.pubDate;
+    return db.getTime() - da.getTime();
+  });
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${canonical}#person`,
+      "name": "Andrew Derek",
+      "alternateName": "Andrew Derek Coutons",
+      "url": canonical,
+      "image": `${siteUrl}/images/author.jpg`,
+      "jobTitle": "Lead Course Analyst & Editor",
+      "description": bio,
+      "worksFor": { "@id": `${siteUrl}/#organization` },
+      "sameAs": ["https://github.com/Coutons"],
+      "knowsAbout": [
+        "Udemy coupons",
+        "online course reviews",
+        "Microsoft certifications",
+        "PL-300",
+        "CompTIA Security+",
+        "AWS certifications",
+        "Power BI",
+        "data analysis"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${canonical}#breadcrumb`,
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl },
+        { "@type": "ListItem", "position": 2, "name": "Andrew Derek", "item": canonical }
+      ]
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": canonical,
+      "url": canonical,
+      "name": title,
+      "description": description,
+      "author": { "@id": `${canonical}#person` },
+      "isPartOf": { "@id": `${siteUrl}/#website` },
+      "inLanguage": "en-US",
+      "dateModified": toISODateWIB(posts[0]?.data?.updatedAt || posts[0]?.data?.pubDate || new Date())
+    }
+  ]
+};
+---
+
+<Layout title={title} description={description} canonical={canonical} image="/assets/images/og-author-andrew.jpg" hideBreadcrumbs={false}>
+  <Fragment slot="head">
+    <meta name="author" content="Andrew Derek" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+
+  <main class="cc-root">
+    <div class="cc-container">
+      <header class="au-head" itemscope itemtype="https://schema.org/Person">
+        <img class="au-photo" src="/images/author.jpg" alt="Andrew Derek" width="112" height="112" itemprop="image" />
+        <div class="au-head-body">
+          <p class="au-eyebrow">Author · CoursesWyn</p>
+          <h1 itemprop="name">Andrew Derek</h1>
+          <p class="au-role" itemprop="jobTitle">Lead Course Analyst &amp; Editor</p>
+          <p class="au-bio" itemprop="description">{bio}</p>
+          <div class="au-links">
+            <a href="https://github.com/Coutons" rel="noopener noreferrer" target="_blank" itemprop="sameAs">GitHub →</a>
+            <a href="/about/">About CoursesWyn →</a>
+            <a href="/how-we-test-and-verify-udemy-coupons">Verification method →</a>
+            <a href="/contact/">Corrections &amp; contact →</a>
+          </div>
+        </div>
+      </header>
+
+      <section class="au-stats" aria-label="Editorial scale">
+        <div><strong>{dealCount.toLocaleString('en-US')}</strong><span>verified deals tracked</span></div>
+        <div><strong>{posts.length}</strong><span>guides authored</span></div>
+        <div><strong>{instructorCount.toLocaleString('en-US')}</strong><span>instructor profiles</span></div>
+        <div><strong>Daily</strong><span>coupon re-checks</span></div>
+      </section>
+
+      <section class="au-articles">
+        <h2>Articles by Andrew Derek</h2>
+        <p class="au-note">Ranked by most recently updated. Ratings, enrolments and coupon prices in each guide render live from the CoursesWyn catalogue.</p>
+        <div class="au-list">
+          {posts.map((post: any) => (
+            <a class="au-item" href={`/blog/${post.id}/`}>
+              <div>
+                <span class="au-item-title">{post.data.title}</span>
+                <span class="au-item-desc">{post.data.description}</span>
+              </div>
+              <time datetime={toISODateWIB(post.data.updatedAt || post.data.pubDate)}>
+                {formatDateWIB(post.data.updatedAt || post.data.pubDate, { month: 'short', day: 'numeric', year: 'numeric' })}
+              </time>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="au-policy">
+        <h2>How these guides are checked</h2>
+        <p>Course figures come from our own catalogue rather than a competitor's list. Exam facts are read from official sources such as <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/pl-300">Microsoft Learn</a> and <a href="https://www.comptia.org/en-us/certifications/security/v8/">CompTIA</a>. Every article carries a dated "How we checked" section. If you spot an error, <a href="/contact/">send a correction</a> — we verify it and update the article's date.</p>
+      </section>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .cc-root { background: var(--bg); padding: 2rem 1rem 4rem; }
+  .cc-container { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
+  .au-head { display: flex; gap: 1.5rem; align-items: flex-start; padding: 2rem; background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+  .au-photo { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid var(--brand); }
+  .au-eyebrow { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); margin: 0 0 .4rem; }
+  .au-head h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin: 0 0 .2rem; line-height: 1.1; }
+  .au-role { color: var(--brand); font-weight: 600; margin: 0 0 .8rem; }
+  .au-bio { color: var(--muted); line-height: 1.7; margin: 0 0 1rem; max-width: 70ch; }
+  .au-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .au-links a { color: var(--brand); text-decoration: none; font-size: .85rem; font-weight: 600; }
+  .au-links a:hover { text-decoration: underline; }
+  .au-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.5rem 0 3rem; }
+  .au-stats div { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; display: flex; flex-direction: column; gap: .25rem; }
+  .au-stats strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--brand); }
+  .au-stats span { font-family: var(--font-mono); font-size: .7rem; color: var(--muted); }
+  .au-articles h2, .au-policy h2 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  .au-note { color: var(--muted); font-size: .9rem; margin: 0 0 1.25rem; }
+  .au-list { display: flex; flex-direction: column; gap: .6rem; }
+  .au-item { display: flex; justify-content: space-between; gap: 1.5rem; align-items: center; padding: 1rem 1.15rem; background: var(--card); border: 1px solid var(--border); border-radius: 10px; text-decoration: none; transition: border-color .15s, transform .15s; }
+  .au-item:hover { border-color: var(--brand); transform: translateY(-1px); }
+  .au-item-title { display: block; color: var(--text); font-weight: 700; font-size: .92rem; margin-bottom: .2rem; }
+  .au-item-desc { display: block; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+  .au-item time { color: var(--muted); font-family: var(--font-mono); font-size: .72rem; flex-shrink: 0; }
+  .au-policy { margin-top: 3rem; padding: 1.5rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .au-policy p { color: var(--muted); line-height: 1.7; margin: 0; }
+  .au-policy a { color: var(--brand); text-decoration: none; }
+  @media (max-width: 760px) {
+    .au-head { flex-direction: column; }
+    .au-stats { grid-template-columns: repeat(2, 1fr); }
+    .au-item { flex-direction: column; align-items: flex-start; gap: .5rem; }
+  }
+</style>

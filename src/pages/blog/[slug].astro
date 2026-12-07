@@ -108,7 +108,9 @@ try {
 } catch (_) {}
 
 const authorName = data.author || "Andrew Derek";
-const authorBio = (data as any).authorBio || "Andrew Derek is a lead course analyst and digital education expert with 8+ years of experience evaluating online learning platforms. He has personally reviewed over 500 Udemy courses across programming, AI, data science, and cloud computing — helping students save money with verified coupon codes while finding high-quality instruction that delivers real career outcomes.";
+const authorBio = (data as any).authorBio || "Andrew Derek is the lead course analyst and editor of CoursesWyn. He maintains a verified Udemy coupon catalogue, writes data-backed course reviews, and cross-checks certification facts against official sources such as Microsoft Learn and CompTIA.";
+const isAndrew = authorName === "Andrew Derek";
+const authorProfileUrl = "https://courseswyn.com/author/andrew-derek/";
 const authorInitials = authorName.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase();
 
 const postTags = (data as any).tags || [];
@@ -136,11 +138,21 @@ const articleSchema = {
       "url": canonical,
       "datePublished": data.pubDate.toISOString(),
       "dateModified": (data.updatedAt || data.pubDate).toISOString(),
-      "author": {
+      "author": isAndrew ? {
+        "@type": "Person",
+        "@id": "https://courseswyn.com/author/andrew-derek/#person",
+        "name": "Andrew Derek",
+        "alternateName": "Andrew Derek Coutons",
+        "url": authorProfileUrl,
+        "image": "https://courseswyn.com/images/author.jpg",
+        "jobTitle": "Lead Course Analyst & Editor",
+        "worksFor": { "@id": "https://courseswyn.com/#organization" },
+        "sameAs": ["https://github.com/Coutons"],
+        "knowsAbout": ["Udemy coupons", "online course reviews", "Microsoft certifications", "PL-300", "CompTIA", "AWS certifications", "data analysis"],
+        "description": authorBio
+      } : {
         "@type": "Person",
         "name": authorName,
-        "url": "https://courseswyn.com",
-        "jobTitle": "Lead Course Analyst",
         "description": authorBio
       },
       "publisher": {
@@ -266,7 +278,7 @@ if (itemListData.length > 0) {
             <div class="cc-avatar">{authorInitials}</div>
             <div class="cc-meta-text">
               <span class="cc-meta-label">Author:</span>
-              <span class="cc-author-name">{authorName}</span>
+              {isAndrew ? <a class="cc-author-name" href="/author/andrew-derek/">{authorName}</a> : <span class="cc-author-name">{authorName}</span>}
               <span class="cc-meta-sep">,</span>
               <span class="cc-meta-label">Last Update:</span>
               <span class="cc-meta-date">{formatDateWIB(data.updatedAt || data.pubDate, { month: 'long', day: 'numeric', year: 'numeric' })}</span>
@@ -451,6 +463,8 @@ if (itemListData.length > 0) {
     .cc-meta-text { font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .cc-meta-label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
     .cc-author-name { font-weight: 600; color: var(--text); }
+    a.cc-author-name { text-decoration: none; }
+    a.cc-author-name:hover { color: var(--brand); text-decoration: underline; }
     .cc-meta-sep { color: var(--muted-light); font-weight: 300; margin-right: 2px; }
 
     .cc-article-hero { margin: 2rem 0; }
