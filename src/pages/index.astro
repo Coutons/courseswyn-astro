@@ -176,10 +176,10 @@ const topInstructors = await Promise.all(rankedInstructors.map(async (i) => ({ .
 const instructorTotal = instMap.size;
 
 // ── From the blog: 3 newest guides (CourseDuck "Guides and comparisons").
-const blogPosts = (await getCollection("blog"))
-  .filter((p) => !p.data.draft)
-  .sort((a, b) => new Date(b.data.updatedAt ?? b.data.pubDate ?? 0).getTime() - new Date(a.data.updatedAt ?? a.data.pubDate ?? 0).getTime())
-  .slice(0, 3);
+const allBlogPosts = (await getCollection("blog"))
+  .filter((p: any) => !p.data.draft)
+  .sort((a: any, b: any) => new Date(b.data.updatedAt ?? b.data.pubDate ?? 0).getTime() - new Date(a.data.updatedAt ?? a.data.pubDate ?? 0).getTime());
+const blogPosts = allBlogPosts.slice(0, 3);
 
 function fmtStudents(n: number) {
   if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
@@ -259,6 +259,9 @@ const whyCards = [
   { t: "Every live Udemy coupon in one place", d: `${totalCoupons.toLocaleString()} verified codes across ${catCounts.size} categories, compared side by side instead of tab by tab.`, href: "/udemy-coupon-code", cta: "Browse all coupons" },
   { t: `${last24h} codes re-checked in 24 hours`, d: "Our pipeline re-verifies each deal daily and prunes dead codes — providers cannot bury a dead listing here, because it never stays listed.", href: "/how-we-test-and-verify-udemy-coupons", cta: "How we verify" },
   { t: "Details you will not find elsewhere", d: "Price history, last-checked time, level, length, language and certificate status — checked for every course before it goes live.", href: "/faq", cta: "Read the FAQ" },
+  { t: "A named editor, not a faceless feed", d: "Andrew Derek reviews the syllabus, the instructor and the pricing data behind every featured deal. His profile links to the work, not just a byline.", href: "/author/andrew-derek", cta: "Meet the editor" },
+  { t: "74 long-form course reviews", d: "Rankings are built from curriculum quality and instructor history — never from commission rates or the size of the discount.", href: "/blog", cta: "Read the reviews" },
+  { t: "Independent and disclosed", d: "Some links are affiliate links, and we say so on every deal page. If a coupon pays us nothing, that does not make it better or worse in our ranking.", href: "/affiliate-disclosure", cta: "How we disclose" },
 ];
 
 ---
@@ -295,6 +298,11 @@ const whyCards = [
   .sx-proof { margin: 1.75rem auto 0; font-family: var(--font-mono); font-size: 0.78rem; color: rgba(242, 244, 246,0.62); display: flex; gap: 10px; justify-content: center; align-items: baseline; flex-wrap: wrap; }
   .sx-proof b { color: #f2f4f6; font-variant-numeric: tabular-nums; }
   .sx-proof .sx-dot { color: #A9C7FF; }
+  .sx-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; max-width: 760px; margin: 2rem auto 0; }
+  .sx-stats > div { border: 1px solid rgba(169, 199, 255,0.18); background: rgba(169, 199, 255,0.05); border-radius: 12px; padding: 0.9rem 0.5rem; display: flex; flex-direction: column; gap: 0.2rem; }
+  .sx-stats strong { font-size: 1.4rem; color: #f2f4f6; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .sx-stats span { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(242, 244, 246,0.6); }
+  @media (max-width: 560px) { .sx-stats { grid-template-columns: repeat(2, 1fr); } .sx-stats strong { font-size: 1.2rem; } }
   .sx-eyebrow-sec { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #A9C7FF; margin: 0 0 0.5rem; }
   .sx-h2 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); font-weight: 800; margin: 0 0 0.5rem; color: #f2f4f6; line-height: 1.2; letter-spacing: -0.01em; }
   .sx-h2 span { color: #A9C7FF; }
@@ -435,6 +443,11 @@ const whyCards = [
   .hp-faq-item p { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
   .hp-faq-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
   @media (max-width: 768px) { .hp-faq { grid-template-columns: 1fr; } }
+
+  .hp-prose { max-width: 900px; margin-top: 1.5rem; }
+  .hp-prose p { color: var(--muted); font-size: 0.96rem; line-height: 1.85; margin: 0 0 1.1rem; }
+  .hp-prose strong { color: var(--text); }
+  .hp-prose a { color: var(--brand); text-underline-offset: 3px; }
 </style>
   <!-- ===================== HERO ===================== -->
   <div class="sx-hero">
@@ -451,7 +464,12 @@ const whyCards = [
       <div class="sx-chips" aria-label="Popular searches">
         {heroChips.map((c) => (<a class="sx-chip" href={`/search?q=${encodeURIComponent(c.q)}`}>{c.name}</a>))}
       </div>
-      <p class="sx-proof"><b>{totalCoupons.toLocaleString()}+</b> verified coupons tracked <span class="sx-dot">·</span> <b>{catCounts.size}</b> categories <span class="sx-dot">·</span> <b>{topicCounts.size}</b> topics <span class="sx-dot">·</span> <b>{avgDiscount}%</b> avg discount</p>
+      <div class="sx-stats" aria-label="CoursesWyn catalogue at a glance">
+        <div><strong>{totalCoupons.toLocaleString()}+</strong><span>verified coupons</span></div>
+        <div><strong>{catCounts.size}</strong><span>categories</span></div>
+        <div><strong>{instMap.size}</strong><span>instructors tracked</span></div>
+        <div><strong>{avgDiscount}%</strong><span>average discount</span></div>
+      </div>
     </div>
     <div class="sx-ticket" aria-hidden="true"><div class="sx-ticket-line"></div><div class="sx-ticket-edge"></div></div>
   </div>
@@ -660,6 +678,26 @@ const whyCards = [
     </div>
   </section>
 
+  <!-- ===================== EDITORIAL DEPTH ===================== -->
+  <section class="section-wrapper" aria-label="Why Udemy prices move" id="how-prices-work">
+    <div class="container">
+      <div class="section-hd sx-head">
+        <div>
+          <p class="sx-eyebrow">How pricing works</p>
+          <h2 class="sx-h2">Why Udemy prices <span>move so much</span></h2>
+          <p class="lg-sub">The short version, based on the {totalCoupons.toLocaleString()} deals we check — not on a crossed-out sticker price.</p>
+        </div>
+        <a href="/how-we-test-and-verify-udemy-coupons" class="lg-link">Our verification method →</a>
+      </div>
+      <div class="hp-prose">
+        <p>Udemy is a marketplace, not one shop with one price list. Instructors set a reference price, decide whether to join a sitewide promotion, and can create their own coupons. That is why the same course can carry a list price, a sale price and a coupon price at the same time — and why the crossed-out figure tells you very little about what anyone actually paid.</p>
+        <p>Our current catalogue holds <strong>{totalCoupons.toLocaleString()} tracked deals</strong> with an average discount of <strong>{avgDiscount}%</strong> against the supplied list price. Treat that as a description of our data, not a promise about one course. It tells you discounts are the normal state on this platform; the syllabus and the instructor should still decide whether a course is worth your time.</p>
+        <p>Free 100% off codes are the shortest-lived of all. They are released in limited batches with a cap on redemptions, so a link that worked this morning can be gone by afternoon. Every deal page therefore shows when it was last checked, and we remove listings once they stop working. The date means "verified then", not "guaranteed forever".</p>
+        <p>One boundary matters: a course coupon buys a course, not a certification exam. If your goal is AWS, Microsoft, CompTIA or Linux Foundation, use coupons for preparation and treat the voucher as a separate decision. Start with <a href="/categories">categories</a>, <a href="/udemy-coupons-today">today's coupons</a>, or the <a href="/udemy-certification-vouchers">voucher catalogue</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ===================== FROM THE BLOG ===================== -->
   {blogPosts.length > 0 && (
   <section class="section-wrapper" aria-label="Guides and comparisons from the blog">
@@ -673,7 +711,7 @@ const whyCards = [
         <a href="/blog" class="lg-link">All posts →</a>
       </div>
       <div class="hp-blog">
-        {blogPosts.map((p) => (
+        {blogPosts.map((p: any) => (
           <a class="hp-blog-card" href={`/blog/${p.id}/`}>
             <span class="hp-blog-media">
               <Image

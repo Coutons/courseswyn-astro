@@ -378,9 +378,9 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 <Stars value={deal.rating} />
                 <span className="clx-ratingbadge">
                   <span className="clx-rating-number">{deal.rating.toFixed(1)}</span>
-                  <span className="clx-rating-label">rating based on</span>
+                  <span className="clx-rating-label">course rating</span>
                   {typeof deal.students === "number" && (
-                    <span className="clx-rating-reviews">({deal.students.toLocaleString()} reviews)</span>
+                    <span className="clx-rating-reviews">({deal.students.toLocaleString()} students)</span>
                   )}
                   <span className="clx-info-tip" tabIndex={0} aria-label="More information">
                     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 20a8 8 0 1 0 0-16a8 8 0 0 0 0 16m0 2C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m-1-11v6h2v-6zm0-4h2v2h-2z" /></svg>
@@ -627,6 +627,82 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
             <p className="clx-sec-intro">The full official description of {deal.title} — curriculum, teaching approach, and everything included with this {deal.provider || "Udemy"} coupon.</p>
             <div className="clx-prose" ref={markdownRef} />
 
+            {/* ── Course Rating & Reviews (provider data, not our score) ── */}
+            {typeof deal.rating === "number" && (
+              <section aria-labelledby="ratings-heading">
+                <h2 id="ratings-heading">Course Rating &amp; Reviews</h2>
+                <p className="clx-sec-intro">Figures below come from the public {deal.provider || "Udemy"} listing for this course. They are not a CoursesWyn review score.</p>
+                <div className="clx-ratingrow" style={{ gap: "2rem", alignItems: "center", flexWrap: "wrap" }}>
+                  <div style={{ textAlign: "center", minWidth: "110px" }}>
+                    <div style={{ fontSize: "3.2rem", fontWeight: 800, color: "var(--brand)", lineHeight: 1 }}>{deal.rating.toFixed(1)}</div>
+                    <div style={{ color: "var(--brand)", fontSize: "1.1rem", margin: "4px 0" }} aria-hidden="true">
+                      {"★".repeat(Math.round(deal.rating))}
+                    </div>
+                    <div style={{ color: "var(--muted)", fontSize: "0.8rem" }}>
+                      {typeof deal.students === "number" ? `${deal.students.toLocaleString()} students enrolled` : `${deal.provider || "Udemy"} rating`}
+                    </div>
+                  </div>
+                  <div style={{ flex: 1, minWidth: "220px", color: "var(--muted)", fontSize: "0.9rem", lineHeight: 1.7 }}>
+                    <p style={{ margin: "0 0 0.5rem" }}>{deal.provider || "Udemy"} publishes an aggregate rating for this course. Student count shows enrollment, not the number of people who left a rating, so we do not present it as a review count.</p>
+                    <p style={{ margin: 0 }}>Ratings and prices can change on {deal.provider || "Udemy"}. Confirm the current course page and checkout before enrolling.</p>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* ── Personal Plan CTA ── */}
+            <section id="personal-plan-heading" aria-labelledby="personal-plan-title" style={{ border: "1px solid rgba(169,199,255,0.28)", background: "linear-gradient(135deg, rgba(169,199,255,0.10), var(--card))", borderRadius: "16px", padding: "1.5rem", marginBottom: "2rem" }}>
+              <span style={{ display: "inline-block", fontSize: "0.68rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--brand)", marginBottom: "0.4rem" }}>Udemy Personal Plan</span>
+              <h2 id="personal-plan-title" style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text)", margin: "0 0 0.5rem", lineHeight: 1.3 }}>
+                Unlimited access, or one course you keep?
+              </h2>
+              <p style={{ color: "var(--muted)", fontSize: "0.9rem", lineHeight: 1.65, margin: "0 0 1rem", maxWidth: "70ch" }}>
+                The Personal Plan is a subscription: access while you pay. A coupon gives you this one course for life. We compare the cost and the catches so you can choose.
+              </p>
+              <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+                <a href="/blog/udemy-personal-plan-review-2026" style={{ padding: "0.7rem 1.4rem", borderRadius: "8px", background: "var(--brand)", color: "#080b12", fontWeight: 800, fontSize: "0.85rem", textDecoration: "none" }}>
+                  Read the full review →
+                </a>
+                <a href="/faq" style={{ padding: "0.7rem 1.4rem", borderRadius: "8px", border: "1px solid var(--brand)", color: "var(--brand)", fontWeight: 800, fontSize: "0.85rem", textDecoration: "none" }}>
+                  Personal Plan FAQs
+                </a>
+              </div>
+            </section>
+
+            {/* ── Instructor Profile ── */}
+            {instructorsList.length > 0 && (
+              <section aria-labelledby="instructor-heading">
+                <h2 id="instructor-heading">Instructor Profile{instructorsList.length > 1 ? "s" : ""}</h2>
+                <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                  {instructorsList.map((name) => {
+                    const img = instructorImages[name];
+                    const initials = name.split(/\s+/).map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
+                    return (
+                      <div key={name} style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "14px", padding: "1.2rem 1.4rem" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.9rem", flexWrap: "wrap" }}>
+                          <div style={{ width: "52px", height: "52px", borderRadius: "50%", overflow: "hidden", flexShrink: 0, border: "1px solid var(--border)", background: "var(--brand-soft)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            {img ? <img src={img} alt={name} width={52} height={52} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ fontWeight: 800, color: "var(--brand)" }}>{initials}</span>}
+                          </div>
+                          <div style={{ flex: 1, minWidth: "180px" }}>
+                            <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--text)" }}>{name}</div>
+                            <div style={{ fontSize: "0.8rem", color: "var(--muted)" }}>{deal.provider || "Udemy"} instructor · {deal.category || "Online courses"}</div>
+                          </div>
+                          <a href={`/instructor/${createInstructorSlug(name)}`} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", padding: "0.4rem 0.9rem", background: "rgba(169,199,255,0.1)", border: "1px solid rgba(169,199,255,0.25)", borderRadius: "8px", fontSize: "0.8rem", color: "var(--brand)", textDecoration: "none", fontWeight: 700 }}>
+                            Full profile ↗
+                          </a>
+                        </div>
+                        <div style={{ borderTop: "1px solid var(--border)", marginTop: "1rem", paddingTop: "0.85rem", display: "flex", gap: "1.25rem", flexWrap: "wrap", fontSize: "0.85rem", color: "var(--muted)" }}>
+                          {typeof deal.students === "number" && <span>{deal.students.toLocaleString()} students enrolled</span>}
+                          {typeof deal.rating === "number" && <span>{deal.rating.toFixed(1)} / 5 rating</span>}
+                          {deal.duration && <span>{deal.duration} of content</span>}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
             {/* ── Course comparison: decision-stage content, before the redemption CTA ── */}
             {related.length > 0 && (
               <section aria-labelledby="comparison-heading" className="clx-compare">
@@ -799,6 +875,17 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
               })}
               </div>
             </div>
+
+            {/* ── About the author (E-E-A-T) ── */}
+            <section aria-labelledby="author-heading" style={{ display: "flex", gap: "1rem", alignItems: "flex-start", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.1rem 1.25rem", marginBottom: "2rem", flexWrap: "wrap" }}>
+              <img src="/images/author.jpg" alt="Andrew Derek" width={64} height={64} loading="lazy" style={{ width: "64px", height: "64px", borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
+              <div style={{ flex: 1, minWidth: "220px" }}>
+                <h2 id="author-heading" style={{ margin: "0 0 0.25rem", fontSize: "1rem", fontWeight: 800, color: "var(--text)" }}>Written and checked by Andrew Derek</h2>
+                <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--muted)", lineHeight: 1.6 }}>
+                  Andrew is the lead course analyst and editor at CoursesWyn. He verifies each coupon by hand, cross-checks certification facts against official sources, and keeps this page&apos;s verdict tied to the syllabus rather than the commission. <a href="/author/andrew-derek" style={{ color: "var(--brand)", textDecoration: "none", fontWeight: 700 }}>Read his full profile →</a>
+                </p>
+              </div>
+            </section>
 
             {/* ── RSS / follow banner ── */}
             <div className="clx-banner">

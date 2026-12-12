@@ -19,6 +19,7 @@ function quietCouponWrites() {
   return {
     name: 'courseswyn:quiet-coupon-writes',
     apply: 'serve',
+    /** @param {{ file: string, server: any, modules: any[] }} ctx */
     handleHotUpdate({ file, server, modules }) {
       if (path.resolve(file) !== target) return;
       for (const mod of modules) server.moduleGraph.invalidateModule(mod);
@@ -41,6 +42,10 @@ function quietAdminContentReloads() {
     apply: 'serve',
     hotUpdate: {
       order: 'pre',
+      /**
+       * @this {{ environment: { moduleGraph: { invalidateModule: (mod: any) => void } } }}
+       * @param {{ file: string, modules: any[] }} ctx
+       */
       handler({ file, modules }) {
         if (!isQuiet()) return;
         if (!path.resolve(file).startsWith(contentDir)) return;
@@ -48,10 +53,15 @@ function quietAdminContentReloads() {
         return [];
       },
     },
+    /** @param {any} server */
     configureServer(server) {
       const hot = server.environments?.client?.hot;
       if (!hot) return;
       const send = hot.send.bind(hot);
+      /**
+       * @param {any} payload
+       * @param {...any} rest
+       */
       hot.send = (payload, ...rest) => {
         if (payload?.type === 'full-reload' && payload.path === '*' && isQuiet()) return;
         return send(payload, ...rest);
@@ -66,6 +76,9 @@ export default defineConfig({
   },
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  redirects: {
+    '/udemy-personal-plan': '/blog/udemy-personal-plan-review-2026/',
+  },
   image: {
     remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }]
   },

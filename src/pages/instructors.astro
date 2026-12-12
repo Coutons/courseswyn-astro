@@ -63,6 +63,12 @@ const instructors = Array.from(instructorMap.values())
 
 const topInstructors = instructors;
 
+// Filter options are derived from the catalogue so the select never goes stale.
+const filterCategories = Array.from(new Set(instructors.flatMap((i) => i.categories)))
+  .filter(Boolean)
+  .sort()
+  .slice(0, 16);
+
 const instructorImages = new Map<string, string>();
 for (const ins of instructors) {
   const img = await getInstructorImage(createInstructorSlug(ins.name));
@@ -184,6 +190,35 @@ const structuredData = {
           <p class="cc-sec-desc">Sorted by active coupon deal count — every code verified against Udemy before listing.</p>
         </div>
 
+        <div class="cc-filters" role="group" aria-label="Filter instructors">
+          <label>
+            <span>Category</span>
+            <select id="inst-category">
+              <option value="">All categories</option>
+              {filterCategories.map((cat) => <option value={cat}>{cat}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Min rating</span>
+            <select id="inst-rating">
+              <option value="0">Any rating</option>
+              <option value="4">4.0+</option>
+              <option value="4.5">4.5+</option>
+              <option value="4.7">4.7+</option>
+            </select>
+          </label>
+          <label>
+            <span>Sort by</span>
+            <select id="inst-sort">
+              <option value="coupons">Most coupons</option>
+              <option value="students">Most students</option>
+              <option value="rating">Highest rating</option>
+              <option value="name">Name A–Z</option>
+            </select>
+          </label>
+          <span class="cc-filter-count" id="inst-count" aria-live="polite">{topInstructors.length} instructors</span>
+        </div>
+
         <div class="cc-ledger-wrap">
           <table class="cc-ledger-table">
             <thead>
@@ -204,7 +239,14 @@ const structuredData = {
                 const instructorImg = instructorImages.get(slug);
 
                 return (
-                  <tr class:list={['cc-row', isTop3 && 'cc-row-top']}>
+                  <tr
+                    class:list={['cc-row', isTop3 && 'cc-row-top']}
+                    data-category={instructor.categories.join('|')}
+                    data-rating={instructor.avgRating}
+                    data-coupons={instructor.totalCoupons}
+                    data-students={instructor.totalStudents}
+                    data-name={instructor.name.toLowerCase()}
+                  >
                     <td class="cc-th-rank">
                       {medal === 'gold' && <svg class="cc-medal" width="16" height="16" viewBox="0 0 24 24" fill="#A9C7FF"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>}
                       {medal === 'silver' && <svg class="cc-medal" width="16" height="16" viewBox="0 0 24 24" fill="#94a3b8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>}
@@ -238,6 +280,7 @@ const structuredData = {
               })}
             </tbody>
           </table>
+          <p class="cc-filter-empty" id="inst-empty" hidden>No instructors match these filters. Try a different category or a lower rating.</p>
         </div>
       </section>
 
@@ -405,6 +448,14 @@ const structuredData = {
   .dh-term-ok { color: #16a34a; }
   .dh-term-cat, .dh-term-save { color: #A9C7FF; }
   .dh-term-foot { background: #14171c; color: #9aa3ab; font-family: inherit; }
+  .cc-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 0 0 1.25rem; }
+  .cc-filters label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .cc-filters select {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.55rem 0.8rem; font-size: 0.85rem; min-width: 150px;
+  }
+  .cc-filter-count { margin-left: auto; font-size: 0.8rem; color: var(--muted); padding-bottom: 0.6rem; }
+  .cc-filter-empty { text-align: center; color: var(--muted); padding: 2rem 1rem; font-size: 0.9rem; }
 </style>
 
 <script>
@@ -433,6 +484,47 @@ const structuredData = {
       }, { threshold: 0.3 });
       counters.forEach(function (c) { io.observe(c); });
     }
+  })();
+</script>
+<script>
+  (function () {
+    const body = document.querySelector('.cc-ledger-table tbody');
+    const cat = document.getElementById('inst-category') as HTMLSelectElement | null;
+    const rating = document.getElementById('inst-rating') as HTMLSelectElement | null;
+    const sort = document.getElementById('inst-sort') as HTMLSelectElement | null;
+    const count = document.getElementById('inst-count');
+    const empty = document.getElementById('inst-empty') as HTMLElement | null;
+    if (!body || !cat || !rating || !sort) return;
+
+    function apply(): void {
+      const category = cat!.value;
+      const minRating = Number(rating!.value || 0);
+      const rows = Array.from(body!.querySelectorAll('tr.cc-row')) as HTMLTableRowElement[];
+      let visible = 0;
+      rows.forEach(function (row) {
+        const cats = (row.dataset.category || '').split('|');
+        const okCat = !category || cats.indexOf(category) !== -1;
+        const okRating = Number(row.dataset.rating || 0) >= minRating;
+        const show = okCat && okRating;
+        row.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      const mode = sort!.value;
+      rows.sort(function (a, b) {
+        if (mode === 'name') return (a.dataset.name || '').localeCompare(b.dataset.name || '');
+        if (mode === 'rating') return Number(b.dataset.rating || 0) - Number(a.dataset.rating || 0);
+        if (mode === 'students') return Number(b.dataset.students || 0) - Number(a.dataset.students || 0);
+        return Number(b.dataset.coupons || 0) - Number(a.dataset.coupons || 0);
+      });
+      rows.forEach(function (row) { body!.appendChild(row); });
+
+      if (count) count.textContent = visible + (visible === 1 ? ' instructor' : ' instructors');
+      if (empty) empty.hidden = visible !== 0;
+    }
+
+    [cat, rating, sort].forEach(function (el) { el!.addEventListener('change', apply); });
+    apply();
   })();
 </script>
 </Layout>

@@ -19,7 +19,9 @@ try {
     if (d?.slug && d?.updatedAt) dealUpdatedAt.set(d.slug, d.updatedAt);
   }
 } catch (err) {
-  console.warn('[sitemap] gagal membaca updatedAt deal:', err?.message ?? err);
+  /** @type {any} */
+  const e = err;
+  console.warn('[sitemap] gagal membaca updatedAt deal:', e?.message ?? err);
 }
 
 export default defineConfig({
@@ -27,6 +29,7 @@ export default defineConfig({
   // Slug instruktur lama (dulu ü → hilang, mis. schwarzmller) dialihkan ke
   // slug baru yang ditransliterasi dengan benar (schwarzmuller).
   redirects: {
+    '/udemy-personal-plan': '/blog/udemy-personal-plan-review-2026/',
     '/instructor/maximilian-schwarzmller': '/instructor/maximilian-schwarzmuller/',
     '/instructor/academind-by-maximilian-schwarzmller': '/instructor/academind-by-maximilian-schwarzmuller/',
     '/instructor/santiago-hernndez': '/instructor/santiago-hernandez/',

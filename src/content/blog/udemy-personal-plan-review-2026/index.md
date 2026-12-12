@@ -200,6 +200,39 @@ Stick with one-time course purchases if you:
 
 **Smart Strategy**: Many successful learners use a hybrid approach - maintaining Personal Plan during active learning periods, then purchasing individual courses during sales for permanent reference material.
 
+### Break-even scenarios with real coupon prices
+
+The figures below are illustrative. Replace the plan price with the one on your own subscriptions page, and the course price with what our [verified catalogue](/udemy-coupon-code) actually shows. List prices are marketing; our catalogue averages a 93% cut against them.
+
+| Plan price | Course price with coupon | Courses to finish per month | Verdict |
+| --- | --- | --- | --- |
+| $15 | $10 | 1.5 | Light learner: coupons usually win |
+| $20 | $12 | 1.7 | Close call: it depends on what you finish |
+| $30 | $12 | 2.5 | Only a heavy sampler wins |
+| Any price | $0 (100% off coupon) | No finite number | The plan must beat free |
+
+The last row is the one people skip. If the courses you want are free with a coupon, no monthly fee can win on price alone — the plan would have to give you access you could not get any other way.
+
+### How to cancel without surprises
+
+| Where you subscribed | Where to cancel | Common trap |
+| --- | --- | --- |
+| Udemy website | Account settings → subscriptions | Forgetting the renewal date |
+| Apple App Store | Apple subscription settings | Udemy support cannot cancel it for you |
+| Google Play | Google Play subscriptions | Deleting the app does not cancel the plan |
+| Free trial | Same place as above, before conversion | Charged automatically when the trial converts |
+
+Subscription refund rules differ from course purchases. Check the current terms on Udemy before paying for an annual period, and download any certificates you want to keep before you cancel.
+
+### A one-month test you can actually run
+
+1. Pick three courses you genuinely want, not three you might browse later.
+2. Price them with coupons on our [verified deal list](/udemy-coupon-code).
+3. If the three together cost more than one month of the plan, the subscription is worth testing. If not, buy them.
+4. Write the renewal date on your calendar the day you subscribe.
+5. After 30 days, count **finished** courses, not started ones.
+6. If the count is below your break-even number, cancel and keep whichever courses you bought separately.
+
 **[Start Your Udemy Personal Plan Journey →](https://trk.udemy.com/c/6564357/3708489/39854)**
 
 ## Udemy Personal Plan vs Coursera Plus: Head-to-Head

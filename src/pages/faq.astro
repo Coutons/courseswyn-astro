@@ -24,7 +24,7 @@ const faqs = [
   },
   {
     q: "Why did my coupon stop working?",
-    a: "Udemy coupons expire by time (usually 3-7 days) or by redemption limit (typically 1,000 students). Return to CoursesWyn daily for fresh deals. Our system removes expired codes automatically."
+    a: "Most instructor coupons are short-lived batches: they expire after a few days, run out of redemptions, or are paused by the instructor. Free batches are especially small. Return to CoursesWyn for fresh deals; we remove codes once a check fails."
   },
   {
     q: "Do I need a Udemy account to use CoursesWyn?",
@@ -40,7 +40,7 @@ const faqs = [
   },
   {
     q: "Is CoursesWyn affiliated with Udemy?",
-    a: "No. CoursesWyn is an independent platform that helps learners find verified discounts on Udemy courses. We have no official relationship with Udemy."
+    a: "No. CoursesWyn is independent and has no official partnership with Udemy, and Udemy does not endorse this site. We do participate in Udemy's affiliate program, which never changes the price you pay."
   },
   {
     q: "Does CoursesWyn charge for using coupon codes?",
@@ -61,7 +61,51 @@ const faqs = [
   {
     q: "How do I contact CoursesWyn?",
     a: "Visit our contact page to send us a message. We read every inquiry and respond as quickly as possible."
+  },
+  {
+    q: "Are the Udemy coupons really 100% off?",
+    a: "When a 100% off instructor coupon applies, the course price is zero. Confirm the final total at Udemy checkout before enrolling: the coupon must be applied to the right course, and taxes can depend on your country and payment details."
+  },
+  {
+    q: "Do I need a credit card to enroll with a free coupon?",
+    a: "No. A free Udemy account is enough when the checkout total is $0.00. A card is only needed for paid enrollments or subscriptions."
+  },
+  {
+    q: "How long do Udemy coupon codes last?",
+    a: "Often days, sometimes hours. Instructor coupons have expiry dates and redemption caps, and free batches are the smallest. There is no permanent public code, so enroll when you find a course you want."
+  },
+  {
+    q: "Can I use a coupon from another country?",
+    a: "Sometimes, but region and account restrictions exist. Prices also vary by country. Udemy checkout is the final test: if the discount does not apply to your cart, the code is not valid for you."
+  },
+  {
+    q: "Does a checked or updated date guarantee the coupon still works?",
+    a: "No. It records the last time we checked, not a lifetime guarantee. A coupon can expire or hit its cap between checks, which is why we show the date on every listing."
+  },
+  {
+    q: "Can I use a Udemy coupon on an exam voucher?",
+    a: "No. Course coupons and exam vouchers are separate products. A coupon discounts a Udemy course; an exam voucher pays for a certification exam. See our exam voucher guide for the difference."
+  },
+  {
+    q: "What is the Udemy Personal Plan?",
+    a: "It is Udemy's subscription product: you rent access to included courses while you pay, instead of owning individual courses. Our Personal Plan breakdown compares it with coupon-priced courses."
+  },
+  {
+    q: "Does CoursesWyn earn a commission?",
+    a: "Some links are affiliate links, and we may earn a commission at no extra cost to you. Commissions do not change which deals we list or the price you pay. See our affiliate disclosure."
+  },
+  {
+    q: "How do I report a broken coupon or a wrong price?",
+    a: "Use the contact page and include the coupon URL, the course title and what Udemy checkout showed. We re-check reported listings and remove them if they are dead."
   }
+];
+
+const groups = [
+  { id: 'basics', title: 'The basics', ids: [0, 1, 5, 7, 11, 15] },
+  { id: 'using', title: 'Using a coupon', ids: [2, 10, 14, 16, 17] },
+  { id: 'verification', title: 'Verification & refunds', ids: [4, 6, 12, 18, 22] },
+  { id: 'courses', title: 'Courses, plans & exam vouchers', ids: [3, 19, 20] },
+  { id: 'site', title: 'About CoursesWyn', ids: [8, 9, 13, 21] },
 ];
 
 const structuredData = {
@@ -96,23 +140,42 @@ const structuredData = {
             </div>
             <h1 class="f-hdr-title">Frequently Asked Questions</h1>
           </div>
-          <p class="f-hdr-sub">Everything you need to know about CoursesWyn</p>
+          <p class="f-hdr-sub">Everything you need to know about CoursesWyn · {faqs.length} questions</p>
+          <p class="f-byline">Reviewed by <a href="/author/andrew-derek">Andrew Derek</a> · Updated December 2026</p>
         </div>
 
         <div class="f-body">
-          <h2 class="cc-section-title">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            Udemy Coupon Code FAQs
-            <span class="cc-tag">{faqs.length} questions</span>
-          </h2>
-          <div class="cc-faq-grid">
-            {faqs.map((faq) => (
-              <div class="cc-faq-card">
-                <h3 class="cc-faq-q">{faq.q}</h3>
-                <p class="cc-faq-a">{faq.a}</p>
+          <nav class="f-anchor-nav" aria-label="FAQ sections">
+            {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+          </nav>
+
+          {groups.map((group) => (
+            <section class="f-group" id={group.id} aria-labelledby={`${group.id}-title`}>
+              <h2 class="cc-section-title" id={`${group.id}-title`}>{group.title}</h2>
+              <div class="cc-faq-grid">
+                {group.ids.map((i) => (
+                  <div class="cc-faq-card">
+                    <h3 class="cc-faq-q">{faqs[i].q}</h3>
+                    <p class="cc-faq-a">{faqs[i].a}</p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </section>
+          ))}
+
+          <section class="f-related" aria-labelledby="f-related-title">
+            <h2 id="f-related-title">Keep reading</h2>
+            <a href="/how-we-test-and-verify-udemy-coupons">How we verify every coupon →</a>
+            <a href="/how-to-redeem-coupon">How to redeem a coupon →</a>
+            <a href="/udemy-coupons-guide">Udemy coupon codes explained →</a>
+            <a href="/blog/udemy-personal-plan-review-2026">Udemy Personal Plan vs coupons →</a>
+            <a href="/udemy-certification-vouchers">Certification exam vouchers →</a>
+          </section>
+
+          <section class="f-contact">
+            <p>Still have a question? We read every message.</p>
+            <a href="/contact">Contact CoursesWyn →</a>
+          </section>
         </div>
 
       </div>
@@ -131,6 +194,17 @@ const structuredData = {
     .f-hdr-icon { display: flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; color: var(--brand); flex-shrink: 0; }
     .f-hdr-title { font-size: 1.5rem; font-weight: 600; color: var(--text); margin: 0; }
     .f-hdr-sub { font-size: 0.95rem; color: var(--muted); margin: 0.5rem 0 0; }
+    .f-byline { font-size: 0.78rem; color: var(--muted); margin: 0.75rem 0 0; }
+    .f-byline a { color: var(--brand); text-decoration: none; font-weight: 700; }
+    .f-anchor-nav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .f-anchor-nav a { font-size: 0.78rem; color: var(--brand); border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 0.35rem 0.8rem; text-decoration: none; }
+    .f-group { margin-bottom: 2.25rem; scroll-margin-top: 90px; }
+    .f-related { margin: 2rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .f-related h2 { font-size: 1.05rem; color: var(--text); margin: 0 0 0.3rem; }
+    .f-related a { color: var(--brand); font-size: 0.88rem; text-decoration: none; }
+    .f-contact { border: 1px solid rgba(169,199,255,0.3); background: linear-gradient(135deg, rgba(169,199,255,0.1), var(--card)); border-radius: 12px; padding: 1.25rem; }
+    .f-contact p { margin: 0 0 0.5rem; color: var(--text); font-weight: 700; font-size: 0.92rem; }
+    .f-contact a { color: var(--brand); font-weight: 700; text-decoration: none; font-size: 0.88rem; }
 
     .f-body { padding: 1.5rem; }
 

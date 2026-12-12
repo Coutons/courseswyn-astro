@@ -10,7 +10,8 @@ import { toISODateWIB } from "../lib/date";
 const allDeals = await readDeals();
 const selectedLanguage = Astro.url.searchParams.get('language');
 
-// ── INTENTIONAL: 4.5+★ rated courses — by design, showing highest-rated ────────
+// ── Popular means popular: 4.7+ rating AND 10k+ students, ranked by enrollment.
+// A 4.5 floor alone would admit ~90% of the catalogue, which is just "all deals".
 let filteredDeals = allDeals;
 if (selectedLanguage) {
   filteredDeals = allDeals.filter((d: any) => 
@@ -19,9 +20,12 @@ if (selectedLanguage) {
 }
 
 const popularCourses = filteredDeals
-  .filter(deal => deal.rating && deal.rating >= 4.5)
-  .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+  .filter((deal: any) => typeof deal.rating === "number" && deal.rating >= 4.7 && (deal.students ?? 0) >= 10000)
+  .sort((a: any, b: any) => ((b.students ?? 0) - (a.students ?? 0)) || ((b.rating ?? 0) - (a.rating ?? 0)))
   .slice(0, 100);
+
+// Data tables give the page scannable depth beyond the card grid.
+const topTenCourses = popularCourses.slice(0, 10);
 
 // ── Stats ─────────────────────────────────────────────────────────────────────
 const totalDeals = allDeals.length;
@@ -42,6 +46,11 @@ const categories = Array.from(categoryMap.entries())
   .sort((a, b) => b[1] - a[1])
   .slice(0, 9)
   .map(([name, count]) => ({ name, count }));
+
+const categoryMix = categories.slice(0, 8).map((c) => ({
+  ...c,
+  share: totalDeals > 0 ? Math.round((c.count / totalDeals) * 100) : 0,
+}));
 
 // ── SEO — popular online courses keyword matching URL path ───────
 const langSuffix = selectedLanguage ? ` in ${selectedLanguage}` : "";
@@ -64,7 +73,7 @@ const pageKeywords = [
 const faqs = [
   {
     q: "What are popular online courses on CoursesWyn?",
-    a: "CoursesWyn's Popular page showcases trending online courses with 4.5-5.0★ student ratings. These are the most sought-after Udemy courses — where students consistently give high scores and enroll in high numbers."
+    a: "CoursesWyn's Popular page lists courses rated 4.7★ or higher with at least 10,000 students — courses learners consistently rate well and enroll in large numbers."
   },
   {
     q: "Are popular online courses discounted on CoursesWyn?",
@@ -72,7 +81,7 @@ const faqs = [
   },
   {
     q: "How are popular online courses ranked?",
-    a: "Popular courses are ranked by a combination of student rating (4.5-5.0★), enrollment numbers, and recent engagement. This ensures you discover courses that are both high-quality and currently trending among learners."
+    a: "We first require a 4.7★ rating and 10,000+ students, then sort by enrollment with rating as the tiebreaker. That keeps genuinely popular courses out of a list that would otherwise be almost the whole catalogue."
   },
   {
     q: "Do popular online courses include a completion certificate?",
@@ -157,7 +166,7 @@ const structuredData = {
         <PageHero
   eyebrow={`Top-rated collection · avg ${avgRating}★`}
   titleHtml={selectedLanguage ? `Popular <span>Udemy Courses</span> in ${selectedLanguage}` : `Popular <span>Udemy Courses</span>`}
-  subHtml={`Discover <strong>${totalPopular}+ trending online courses</strong> with exceptional student ratings &amp; verified coupon codes — updated daily.`}
+  subHtml={`Discover <strong>${totalPopular}+ courses</strong> rated 4.7★+ with 10,000+ students each — verified coupon codes included, updated daily.`}
   stats={[{ val: totalPopular, label: "popular courses", suffix: "+" }, { val: categories.length, label: "categories" }, { val: 100, label: "verified codes", suffix: "%" }]}
   feedLines={heroFeed.map((d) => ({ href: "/coupon/" + d.slug, time: d.timeLabel, cat: d.cat, title: d.title, save: "−" + d.pct + "%" }))}
   feedFootHtml={`$ top-rated codes live <b>${totalPopular}</b>`}
@@ -187,8 +196,43 @@ const structuredData = {
 
       <section class="cc-deals-section" id="deals" aria-label="Popular Udemy courses">
         <div class="cc-sec-head">
-          <h2 class="cc-sec-title">Popular Udemy Courses with Verified Coupons <span class="cc-tag">4.5★+ rated</span></h2>
-          <p class="cc-sec-desc">Sorted by popularity — {popularCourses.length} courses with currently working coupon codes.</p>
+          <h2 class="cc-sec-title">Most-Enrolled Udemy Courses with Verified Coupons <span class="cc-tag">4.7★+ · 10K+ students</span></h2>
+          <p class="cc-sec-desc">Ranked by enrollment — {popularCourses.length} genuinely popular courses with working coupon codes.</p>
+        </div>
+
+        <div class="cc-data-tables">
+          <div class="cc-data-table-wrap">
+            <h3>Top 10 by enrollment</h3>
+            <table>
+              <thead><tr><th>#</th><th>Course</th><th>Rating</th><th>Students</th><th>Coupon price</th></tr></thead>
+              <tbody>
+                {topTenCourses.map((c, i) => (
+                  <tr>
+                    <td>{i + 1}</td>
+                    <td><a href={`/coupon/${c.slug}/`}>{c.title}</a></td>
+                    <td>{c.rating?.toFixed(1)}★</td>
+                    <td>{c.students ? c.students.toLocaleString() : '—'}</td>
+                    <td>{c.price === 0 ? 'FREE' : `$${c.price.toFixed(2)}`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div class="cc-data-table-wrap">
+            <h3>Category mix</h3>
+            <table>
+              <thead><tr><th>Category</th><th>Coupons</th><th>Share of catalog</th></tr></thead>
+              <tbody>
+                {categoryMix.map((c) => (
+                  <tr>
+                    <td><a href={`/categories/${slugifyCategory(c.name)}`}>{c.name}</a></td>
+                    <td>{c.count.toLocaleString()}</td>
+                    <td>{c.share}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {popularCourses.length > 0 ? (
@@ -201,7 +245,7 @@ const structuredData = {
         ) : (
           <div class="cc-empty">
             <h3>No Popular {selectedLanguage} Courses</h3>
-            <p>We don't have any 4.5★+ rated {selectedLanguage} courses at the moment.</p>
+            <p>We don't have any 4.7★+ courses with 10,000+ students in {selectedLanguage} at the moment.</p>
             <a href="/popular" class="cc-hero-btn">View All Popular Courses →</a>
           </div>
         )}
@@ -209,8 +253,8 @@ const structuredData = {
 
       <section class="cc-seo-section">
         <h2 class="cc-section-title">How CoursesWyn selects popular courses</h2>
-        <p>Our Popular page features the highest-rated <strong>Udemy courses with 4.5-5.0★ ratings</strong> — courses that students consistently praise through positive reviews and high enrollment numbers. All {totalPopular}+ featured courses include <strong>verified coupon codes</strong> that are tested and confirmed working by our editorial team. Popular categories on this page include <a href="/categories/development">Development</a>, <a href="/categories/data-science">Data Science</a>, <a href="/categories/ai-and-machine-learning">AI & Machine Learning</a>, and <a href="/categories/it-and-software">IT & Software</a>.</p>
-        <p>Courses are ranked using a proprietary scoring system that weighs <strong>student ratings, total enrollment, review quality, and recent engagement metrics</strong>. This means you're always seeing courses that are not only top-rated but currently trending among learners worldwide. Each course card displays the exact rating, student count, instructor name, and course duration — so you can make an informed decision before clicking through.</p>
+        <p>Our Popular page features Udemy courses rated <strong>4.7★ or higher with at least 10,000 students</strong> — a deliberately narrow filter so this page is not a second copy of the full catalogue. Every featured course includes a <strong>verified coupon code</strong> checked by our editorial team. Popular categories here include <a href="/categories/development">Development</a>, <a href="/categories/data-science">Data Science</a>, <a href="/categories/ai-and-machine-learning">AI &amp; Machine Learning</a>, and <a href="/categories/it-and-software">IT &amp; Software</a>.</p>
+        <p>The ranking is simple and disclosed: courses must clear both thresholds, then we sort by <strong>student enrollment</strong>, using rating as the tiebreaker. We do not weigh commission, and we do not pad the list with lightly-rated deals. Each card shows the exact rating, student count, instructor and duration so you can judge the course before clicking through.</p>
         <p>Since <a href="https://teach.udemy.com/update-for-instructors-improving-free-coupons-better-targeting-higher-quality-learning/" rel="noopener" target="_blank">Udemy's free coupon policy update</a>, most coupons are limited to a set number of redemptions or expire within days. Our system checks every coupon against Udemy in near real time — expired deals disappear automatically. Browse <a href="/udemy-coupon-code">all verified coupons</a>, explore <a href="/categories">course categories</a>, or check <a href="/udemy-coupons-today">today's latest deals</a> for freshly added discounts.</p>
       </section>
 
@@ -331,6 +375,15 @@ const structuredData = {
   .cc-empty h3 { color: var(--text); margin-bottom: 0.75rem; font-size: 1.4rem; }
   .cc-empty p { color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6; max-width: 34rem; margin-left: auto; margin-right: auto; }
 
+  .cc-data-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  @media (max-width: 900px) { .cc-data-tables { grid-template-columns: 1fr; } }
+  .cc-data-table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.15rem; overflow-x: auto; }
+  .cc-data-table-wrap h3 { font-size: 0.95rem; color: var(--text); margin: 0 0 0.75rem; }
+  .cc-data-table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .cc-data-table-wrap th, .cc-data-table-wrap td { border-bottom: 1px solid var(--border); padding: 0.45rem 0.5rem; text-align: left; color: var(--muted); }
+  .cc-data-table-wrap th { color: var(--text); font-weight: 700; white-space: nowrap; }
+  .cc-data-table-wrap td a { color: var(--brand); text-decoration: none; }
+
   /* ===== GENERIC SECTION HEADS (seo/faq) ===== */
   .cc-section-title { font-size: 1.2rem; font-weight: 700; color: var(--text); margin: 0 0 0.3rem; display: flex; align-items: center; gap: 0.6rem; letter-spacing: -0.01em; flex-wrap: wrap; }
   .cc-section-title svg { color: var(--brand); flex-shrink: 0; }
@@ -406,4 +459,4 @@ const structuredData = {
   })();
 </script>
 
-</Layout>
+

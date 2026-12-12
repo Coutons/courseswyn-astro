@@ -210,7 +210,7 @@ export const POST_SPECS = {
     keyword: 'CCA',
     lines: ['Claude Certified', 'Architect Courses'],
     category: 'CERTIFICATION',
-    kicker: 'CCA-F \u00b7 ANTHROPIC',
+    kicker: 'CCAR-F / CCAR-P \u00b7 ANTHROPIC',
   },
   'aigp-exam-prep-2026': {
     keyword: 'AIGP',
