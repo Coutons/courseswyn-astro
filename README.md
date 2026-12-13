@@ -1,7 +1,7 @@
 # CoursesWyn — Verified Udemy Coupons & Expert Course Reviews
 
 > **1,536 Udemy coupons verified daily** — 100% OFF promo codes, expert reviews & savings guides. 74 in-depth course audits across AI, Web Dev, Cloud, Data & more.
-> Built with Astro 7.4 + React 19.2 + custom CSS. Featured in the Official Astro Showcase.
+> Built with Astro 7.5 + React 19.2 + custom CSS. Featured in the Official Astro Showcase.
 > Editor: [Andrew Derek](https://github.com/Coutons) — lead course analyst. See [how we verify coupons](https://courseswyn.com/how-we-test-and-verify-udemy-coupons).
 
 <p align="center">
@@ -204,7 +204,7 @@ Browse all 12 categories at [courseswyn.com/categories](https://courseswyn.com/c
 | Update Frequency | Daily (4-hour expiry purge) |
 | Verification | Codes re-tested every day since 2024 |
 | Lighthouse Score | 95+ (All Categories) |
-| Tech Stack | Astro 7.4, React 19.2, custom CSS |
+| Tech Stack | Astro 7.5, React 19.2, custom CSS |
 
 ---
 
@@ -259,7 +259,7 @@ npm run mode:restore  # restore the last backup
 
 | Technology | Purpose |
 |---|---|
-| **Astro 7.4** | Islands Architecture — static-first with dynamic islands |
+| **Astro 7.5** | Islands Architecture — static-first with dynamic islands |
 | **React 19.2** | Interactive UI components (deal cards, search, comparison tables) |
 | **Custom CSS** | Neo-Brutalist design system (CSS variables, no framework) |
 | **MDX + Content Layer** | Blog with schema-validated frontmatter |
