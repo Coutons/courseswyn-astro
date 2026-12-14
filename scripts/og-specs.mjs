@@ -396,9 +396,9 @@ export const POST_SPECS = {
   // ---- Career / buyer guides / platform ----
   'ai-engineer-roadmap-2026': {
     keyword: 'AI ENG',
-    lines: ['AI Engineer', 'Roadmap 2026'],
+    lines: ['AI Engineer', 'Roadmap 2027'],
     category: 'CAREER',
-    kicker: '7 COURSES \u00b7 AGENTS, MCP, RAG',
+    kicker: '7 COURSES \u00b7 AGENTS, MCP, EVALS',
   },
   'best-ai-engineer-courses-udemy-2026': {
     keyword: 'LLM',
