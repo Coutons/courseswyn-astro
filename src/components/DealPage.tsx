@@ -324,7 +324,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
             </a>
             {countdown && (
               <div className="clx-timer clx-timer-media" role="timer" aria-live="polite" aria-label="Coupon countdown">
-                <span className="clx-timer-label">Ends in</span>
+                <span className="clx-timer-label">Offers Ends in</span>
                 {[
                   { v: countdown.days, l: "Days" },
                   { v: countdown.hours, l: "Hrs" },
@@ -339,6 +339,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
               </div>
             )}
             <div className="clx-coderow clx-coderow-media" aria-label="Coupon code">
+              <span className="clx-coderow-label">Code</span>
               <code>{masked}</code>
               <button onClick={copyCoupon} type="button" aria-label="Copy full coupon code to clipboard">{copied ? "✓ Copied" : "Copy"}</button>
             </div>
@@ -675,7 +676,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 <h2 id="instructor-heading">Instructor Profile{instructorsList.length > 1 ? "s" : ""}</h2>
                 <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                   {instructorsList.map((name) => {
-                    const img = instructorImages[name];
+                    const img = instructorImages[createInstructorSlug(name)];
                     const initials = name.split(/\s+/).map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
                     return (
                       <div key={name} style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "14px", padding: "1.2rem 1.4rem" }}>
