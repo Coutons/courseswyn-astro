@@ -66,6 +66,20 @@ export async function GET({ request }) {
 export async function POST({ request }) {
   try {
     const body = await request.json();
+
+    // Restore (undo delete dari admin): tulis ulang post persis seperti semula
+    // dari snapshot {slug, data, body} yang dikembalikan DELETE.
+    if (new URL(request.url).searchParams.get('restore') === '1') {
+      const slug = cleanSlug(body?.slug);
+      if (!slug || !body?.data?.title || !body?.data?.description) {
+        return json({ error: 'Invalid restore payload' }, 400);
+      }
+      if (await readBlogPost(slug)) return json({ error: 'A post with that slug already exists' }, 409);
+      quietContentReload();
+      const created = await writeBlogPost({ slug, data: body.data, body: String(body.body ?? '') });
+      return json(created, 201);
+    }
+
     if (!body?.title || !String(body.title).trim()) return json({ error: 'Title is required' }, 400);
     if (!body?.description || !String(body.description).trim()) return json({ error: 'Description is required' }, 400);
 
@@ -130,7 +144,11 @@ export async function DELETE({ request }) {
 
     quietContentReload();
     await deleteBlogPost(slug);
-    return json({ success: true, deletedSlug: slug });
+    return json({
+      success: true,
+      deletedSlug: slug,
+      deleted: { slug: existing.slug, data: existing.data, body: existing.body },
+    });
   } catch (error) {
     console.error('[API] Error deleting blog post:', error);
     return json({ error: error.message || 'Failed to delete blog post' }, 500);

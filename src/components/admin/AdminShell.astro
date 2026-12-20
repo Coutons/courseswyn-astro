@@ -12,7 +12,8 @@ interface Props {
 const { title, badge, desc, parent, parentHref = "/admin" } = Astro.props;
 
 const path = Astro.url.pathname;
-const isCoupons = path === "/admin" || path.startsWith("/admin/coupons");
+const isDashboard = path === "/admin";
+const isCoupons = path.startsWith("/admin/coupons");
 const isBlog = path.startsWith("/admin/blog");
 const isInstructors = path.startsWith("/admin/instructors");
 ---
@@ -29,7 +30,7 @@ const isInstructors = path.startsWith("/admin/instructors");
     <meta name="theme-color" content="#0b0e14" />
     <meta name="color-scheme" content="dark" />
     <style is:global>
-      /* ============ Admin dark theme — single source of truth ============ */
+      /* ============ Admin dark theme — single source of truth (port dari coursespeak, aksen biru CourseWyn) ============ */
       .adm{
         --adm-bg:#0b0e14;
         --adm-surface:#11151c;
@@ -41,15 +42,15 @@ const isInstructors = path.startsWith("/admin/instructors");
         --adm-faint:#5a6472;
         --adm-accent:#A9C7FF;
         --adm-accent-strong:#A9C7FF;
-        --adm-accent-dim:rgba(169, 199, 255,0.12);
-        --adm-accent-border:rgba(169, 199, 255,0.30);
+        --adm-accent-dim:rgba(169,199,255,0.12);
+        --adm-accent-border:rgba(169,199,255,0.30);
         --adm-danger:#f07178;
         --adm-ok:#aad94c;
         --adm-ok-dim:rgba(170,217,76,0.12);
         --adm-ok-border:rgba(170,217,76,0.35);
         min-height:100vh;background:var(--adm-bg);color:var(--adm-text);
         font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-        -webkit-font-smoothing:antialiased;display:flex;color-scheme:dark;
+        -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;color-scheme:dark;
       }
       .adm *{box-sizing:border-box;}
       .adm a{text-decoration:none;}
@@ -57,40 +58,23 @@ const isInstructors = path.startsWith("/admin/instructors");
       .adm input[type="checkbox"],.adm input[type="radio"]{accent-color:var(--adm-accent-strong);width:15px;height:15px;}
       .adm input[type="datetime-local"]::-webkit-calendar-picker-indicator{filter:invert(.7);cursor:pointer;}
 
-      /* ================= Sidebar ================= */
-      .adm-sidebar{width:258px;flex-shrink:0;background:#0b0e14;border-right:1px solid var(--adm-border);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;z-index:60;transition:width .22s ease;}
-      .adm-sidebar.collapsed{width:74px;}
-      .adm-sidebar.collapsed .adm-brand{padding-left:.5rem;padding-right:.5rem;justify-content:center;}
-      .adm-sidebar.collapsed .adm-brand-text,
-      .adm-sidebar.collapsed .adm-nav-section,
-      .adm-sidebar.collapsed .adm-nav-label{display:none;}
-      .adm-sidebar.collapsed .adm-nav{padding-left:.55rem;padding-right:.55rem;}
-      .adm-sidebar.collapsed .adm-nav-item{justify-content:center;padding:.65rem;}
-      .adm-sidebar.collapsed .adm-sidebar-foot .adm-nav-item{justify-content:center;}
-      .adm-sidebar.collapsed .adm-collapse{width:38px;margin-left:auto;margin-right:auto;}
-      .adm-sidebar.collapsed .adm-collapse svg{transform:rotate(180deg);}
-      .adm-collapse{display:flex;align-items:center;justify-content:center;width:100%;margin-top:.6rem;padding:.55rem;background:transparent;border:1px solid var(--adm-border);border-radius:.6rem;color:var(--adm-muted);cursor:pointer;font-family:inherit;transition:color .15s,border-color .15s,background .15s;}
-      .adm-collapse:hover{color:var(--adm-accent);border-color:var(--adm-accent-border);background:var(--adm-accent-dim);}
-      .adm-collapse svg{width:18px;height:18px;transition:transform .2s ease;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-      .adm-brand{display:flex;align-items:center;gap:.8rem;padding:1.25rem 1.25rem 1rem;}
-      .adm-brand-logo{width:40px;height:40px;border-radius:.7rem;background:#A9C7FF;color:#0b0e14;font-weight:800;font-size:1.15rem;display:grid;place-items:center;box-shadow:0 6px 18px rgba(169, 199, 255,.25);flex-shrink:0;}
-      .adm-brand-name{font-weight:800;font-size:1rem;color:var(--adm-text);line-height:1.1;}
-      .adm-brand-sub{font-size:.72rem;color:var(--adm-faint);font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
-      .adm-nav{flex:1;overflow-y:auto;padding:.5rem .9rem 1rem;scrollbar-width:thin;scrollbar-color:#1e242e transparent;}
-      .adm-nav-section{font-size:.7rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--adm-faint);padding:.9rem .75rem .45rem;}
-      .adm-nav-item{display:flex;align-items:center;gap:.7rem;padding:.62rem .8rem;border-radius:.6rem;color:var(--adm-muted);font-weight:600;font-size:.9rem;margin-bottom:2px;transition:background .15s,color .15s;position:relative;border:1px solid transparent;}
+      /* ================= Top navigation (menu di atas — tanpa sidebar, konten full width) ================= */
+      .adm-topnav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;padding:.55rem 1.25rem;background:rgba(11,14,20,0.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--adm-border);}
+      .adm-brand{display:flex;align-items:center;gap:.7rem;flex-shrink:0;color:inherit;}
+      .adm-brand-logo{width:34px;height:34px;border-radius:.6rem;overflow:hidden;flex-shrink:0;box-shadow:0 6px 18px rgba(169,199,255,.25);}
+      .adm-brand-logo img{width:100%;height:100%;display:block;}
+      .adm-brand-name{font-weight:800;font-size:.95rem;color:var(--adm-text);line-height:1.1;white-space:nowrap;}
+      .adm-brand-sub{font-size:.62rem;color:var(--adm-faint);font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
+      .adm-nav{display:flex;flex:1;min-width:0;align-items:center;gap:.35rem;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;}
+      .adm-nav::-webkit-scrollbar{display:none;}
+      .adm-nav-item{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .85rem;border-radius:.55rem;color:var(--adm-muted);font-weight:600;font-size:.9rem;white-space:nowrap;transition:background .15s,color .15s;border:1px solid transparent;}
       .adm-nav-item:hover{background:var(--adm-surface-2);color:var(--adm-text);}
       .adm-nav-item.active{background:var(--adm-accent-dim);color:var(--adm-accent);font-weight:700;border-color:var(--adm-accent-border);}
-      .adm-nav-item.active::before{content:"";position:absolute;left:-9px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:2px;background:var(--adm-accent);}
-      .adm-nav-item svg{width:18px;height:18px;flex-shrink:0;opacity:1;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-      .adm-sidebar-foot{padding:.9rem;border-top:1px solid var(--adm-border-soft);}
+      .adm-nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:1;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+      .adm-topnav-right{display:flex;align-items:center;flex-shrink:0;}
 
-      /* ================= Topbar ================= */
-      .adm-main-col{flex:1;min-width:0;display:flex;flex-direction:column;}
-      .adm-topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:1rem;padding:.95rem 1.5rem;background:rgba(11,14,20,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--adm-border);}
-      .adm-burger{display:none;width:38px;height:38px;border:1px solid var(--adm-border);border-radius:.6rem;background:var(--adm-surface);color:var(--adm-muted);cursor:pointer;place-items:center;flex-shrink:0;font-family:inherit;}
-      .adm-burger:hover{color:var(--adm-accent);border-color:var(--adm-accent-border);}
-      .adm-burger svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+      /* ================= Page header (judul halaman, di bawah topnav) ================= */
+      .adm-topbar{display:flex;align-items:center;gap:1rem;padding:1.4rem 1.5rem 0;}
       .adm-topbar-left{display:flex;align-items:center;gap:.75rem;min-width:0;flex-wrap:wrap;}
       .adm-crumb{display:inline-flex;align-items:center;gap:.35rem;color:var(--adm-muted);font-weight:600;font-size:.82rem;padding:.35rem .75rem;border-radius:.5rem;background:var(--adm-surface-2);border:1px solid var(--adm-border);white-space:nowrap;}
       .adm-crumb:hover{color:var(--adm-accent);border-color:var(--adm-accent-border);}
@@ -98,10 +82,9 @@ const isInstructors = path.startsWith("/admin/instructors");
       .adm-desc{width:100%;color:var(--adm-muted);font-size:.85rem;margin:0;padding-left:.1rem;}
       .adm-badge{font-size:.78rem;color:var(--adm-muted);background:var(--adm-surface-2);border:1px solid var(--adm-border);padding:.25rem .7rem;border-radius:999px;white-space:nowrap;}
       .adm-topbar-right{display:flex;align-items:center;gap:.6rem;flex-shrink:0;margin-left:auto;flex-wrap:wrap;}
-      .adm-overlay{display:none;}
 
-      /* ================= Content ================= */
-      .adm-content{width:100%;max-width:1340px;margin:0 auto;padding:1.75rem 1.5rem 4rem;}
+      /* ================= Content (full width di semua halaman admin, termasuk editor) ================= */
+      .adm-content{width:100%;padding:1.25rem 1.5rem 4rem;}
 
       /* ================= Cards & forms ================= */
       .adm-card{background:var(--adm-surface);border:1px solid var(--adm-border);border-radius:1rem;box-shadow:0 12px 32px rgba(0,0,0,0.35);padding:1.5rem;margin-bottom:1.5rem;}
@@ -110,11 +93,11 @@ const isInstructors = path.startsWith("/admin/instructors");
       .adm-label{display:block;color:var(--adm-text);font-weight:700;font-size:.9rem;margin-bottom:.45rem;}
       .adm-hint{display:block;color:var(--adm-muted);font-size:.78rem;margin-top:.3rem;line-height:1.4;}
       .adm-input,.adm-select,.adm-textarea{width:100%;padding:.75rem .9rem;background:#0b0e14;border:1px solid var(--adm-border);border-radius:.65rem;color:var(--adm-text);font-size:.95rem;outline:none;box-shadow:none;transition:border-color .15s,box-shadow .15s;font-family:inherit;color-scheme:dark;}
-      .adm-input:focus,.adm-select:focus,.adm-textarea:focus{border-color:var(--adm-accent);box-shadow:0 0 0 3px rgba(169, 199, 255,0.15);}
+      .adm-input:focus,.adm-select:focus,.adm-textarea:focus{border-color:var(--adm-accent);box-shadow:0 0 0 3px rgba(169,199,255,0.15);}
       .adm-select option{background:#11151c;color:var(--adm-text);}
       .adm-input[readonly],.adm-input:disabled{background:#1c212b;color:var(--adm-muted);cursor:not-allowed;border-color:var(--adm-border);}
       .adm-textarea{resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;line-height:1.5;}
-      .adm-input.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+      .adm-input.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;line-height:1.5;}
       .adm-form-foot{display:flex;gap:1rem;justify-content:flex-end;align-items:center;padding-top:1rem;border-top:1px solid var(--adm-border);}
       .adm-form-status{color:var(--adm-muted);font-size:.85rem;}
       .adm-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.65rem 1.25rem;border-radius:.6rem;font-weight:700;font-size:.88rem;cursor:pointer;border:1px solid transparent;color:inherit;transition:background .15s,color .15s,border-color .15s;font-family:inherit;line-height:1;}
@@ -140,6 +123,8 @@ const isInstructors = path.startsWith("/admin/instructors");
       /* ================= Stats (unified dark icons) ================= */
       .adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:1rem;margin-bottom:1.5rem;}
       .adm-stat{display:flex;align-items:center;gap:1rem;background:var(--adm-surface);border:1px solid var(--adm-border);border-radius:1rem;padding:1.15rem 1.25rem;box-shadow:0 12px 28px rgba(0,0,0,0.30);}
+      .adm-stat-link{color:inherit;transition:border-color .15s;}
+      .adm-stat-link:hover{border-color:var(--adm-accent-border);}
       .adm-stat-ic{width:46px;height:46px;border-radius:.85rem;display:grid;place-items:center;flex-shrink:0;background:var(--adm-accent-dim);color:var(--adm-accent);border:1px solid var(--adm-accent-border);}
       .adm-stat-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
       .adm-stat-body{min-width:0;}
@@ -161,8 +146,12 @@ const isInstructors = path.startsWith("/admin/instructors");
       .adm-price{color:var(--adm-accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;white-space:nowrap;}
       .adm-price s{color:var(--adm-faint);font-weight:400;margin-left:.4rem;}
       .adm-actions{display:flex;gap:.45rem;flex-wrap:wrap;}
+      .adm-sort-btn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:inline-flex;gap:.3rem;align-items:center;text-transform:inherit;letter-spacing:inherit;font-weight:inherit;}
+      .adm-sort-btn:hover{color:var(--adm-accent);}
+      .adm-sort-btn.sorted{color:var(--adm-accent);}
+      .adm-sort-btn .adm-sort-arrow{font-size:.65rem;line-height:1;}
       .adm-ok{background:var(--adm-ok-dim);color:var(--adm-ok);border:1px solid var(--adm-ok-border);}
-      .adm-warn{background:rgba(169, 199, 255,.10);color:#A9C7FF;border:1px solid rgba(169, 199, 255,0.35);}
+      .adm-warn{background:rgba(169,199,255,.10);color:#A9C7FF;border:1px solid rgba(169,199,255,0.35);}
       .adm-err{background:rgba(240,113,120,.10);color:var(--adm-danger);border:1px solid rgba(240,113,120,0.35);}
       .adm-note{font-size:.82rem;color:var(--adm-muted);background:var(--adm-surface-2);border:1px solid var(--adm-border);border-radius:.7rem;padding:.8rem 1rem;line-height:1.5;}
       .adm-note code,.adm-details summary code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;color:var(--adm-muted);background:#0b0e14;border:1px solid var(--adm-border);border-radius:.3rem;padding:.05rem .35rem;}
@@ -175,7 +164,14 @@ const isInstructors = path.startsWith("/admin/instructors");
       .adm-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--adm-border);background:var(--adm-surface-2);color:var(--adm-text);flex-shrink:0;display:grid;place-items:center;font-weight:700;font-size:.7rem;}
 
       /* ================= Shared list helpers (moved here so all pages match) ================= */
-      .adm-toolbar{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;}
+      .adm-toolbar{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;position:sticky;top:52px;z-index:30;background:var(--adm-surface);padding:.65rem 0;}
+      /* Floating action bar (bulk actions / save-all) — melayang di bawah tengah layar saat ada pilihan/perubahan. */
+      .adm-floatbar{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;z-index:90;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;justify-content:center;max-width:94vw;background:var(--adm-surface-2);border:1px solid var(--adm-accent-border);border-radius:999px;padding:.55rem .7rem .55rem 1.1rem;box-shadow:0 18px 44px rgba(0,0,0,.55);}
+      .adm-floatbar[hidden]{display:none;}
+      .adm-floatbar-text{font-size:.87rem;font-weight:700;color:var(--adm-text);white-space:nowrap;}
+      /* Baris yang sedang diedit (instructors) — ditandai sebelum Save. */
+      .adm-row-dirty td{background:rgba(169,199,255,.06);border-bottom-color:var(--adm-accent-border);}
+      .adm [hidden]{display:none !important;}
       .adm-toolbar .adm-input{max-width:380px;}
       .adm-search-wrap{position:relative;flex:1 1 240px;max-width:380px;display:flex;align-items:center;}
       .adm-search-wrap .adm-input{width:100%;max-width:none;padding-right:2.5rem;}
@@ -186,17 +182,17 @@ const isInstructors = path.startsWith("/admin/instructors");
       .adm-empty-row td{border-bottom:none;}
       .adm-empty-actions{margin-top:1rem;display:flex;justify-content:center;}
       .adm-count{color:var(--adm-muted);font-size:.85rem;margin-left:auto;white-space:nowrap;}
-      .adm-link{color:var(--adm-text);text-decoration:none;font-weight:700;display:block;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+      .adm-link{color:var(--adm-text);text-decoration:none;font-weight:700;display:block;max-width:640px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
       .adm-link:hover{color:var(--adm-accent);}
       .adm-link+.adm-chip{margin-top:.3rem;display:inline-block;}
       .adm-sub{font-size:.78rem;color:var(--adm-muted);margin-top:.15rem;}
       .adm-muted{color:var(--adm-muted);font-size:.82rem;white-space:nowrap;}
       .adm-coupon{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;color:var(--adm-accent);background:var(--adm-accent-dim);border:1px solid var(--adm-accent-border);border-radius:.35rem;padding:.15rem .45rem;cursor:pointer;white-space:nowrap;transition:all .15s;}
-      .adm-coupon:hover{background:rgba(169, 199, 255,.18);}
-      .adm-coupon.copied{background:rgba(169, 199, 255,.28);border-color:var(--adm-accent);}
+      .adm-coupon:hover{background:rgba(169,199,255,.18);}
+      .adm-coupon.copied{background:rgba(169,199,255,.28);border-color:var(--adm-accent);}
       .adm-chip-ok{color:var(--adm-ok);background:var(--adm-ok-dim);border-color:var(--adm-ok-border);}
       .adm-chip-exp{color:var(--adm-danger);background:rgba(240,113,120,.10);border-color:rgba(240,113,120,.35);}
-      .adm-chip-draft{color:#A9C7FF;background:rgba(169, 199, 255,.10);border-color:rgba(169, 199, 255,.35);}
+      .adm-chip-draft{color:#A9C7FF;background:rgba(169,199,255,.10);border-color:rgba(169,199,255,.35);}
       .adm-stale{font-size:.72rem;color:#A9C7FF;margin-top:.25rem;}
       .adm-details summary{cursor:pointer;color:var(--adm-text);font-weight:700;font-size:.95rem;padding:.25rem 0;display:flex;align-items:center;gap:.55rem;list-style:none;}
       .adm-details summary::-webkit-details-marker{display:none;}
@@ -212,16 +208,23 @@ const isInstructors = path.startsWith("/admin/instructors");
       .adm-pg-info{color:var(--adm-muted);font-size:.85rem;margin-right:.5rem;}
       .adm-img-input{font-size:.8rem;padding:.5rem .7rem;}
 
+      /* Sticky header tabel: offset = tinggi topnav (52px) + tinggi toolbar satu baris (~65px) supaya menempel tepat di bawah toolbar. Hanya aktif di viewport >=1400px: di bawah itu toolbar bisa wrap 2 baris (header akan tertutup toolbar) dan tabel belum tentu muat tanpa scroll-x (kolom Expires/Updated akan tertutup kolom Actions yang sticky). */
+      @media (min-width:1400px){
+        .adm-table-wrap{overflow:visible;}
+        .adm-table th{position:sticky;top:117px;z-index:4;background:var(--adm-surface);}
+        .adm-table th:last-child{z-index:6;}
+      }
       @media (max-width:920px){
-        .adm-sidebar{position:fixed;left:0;top:0;height:100%;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 20px 60px rgba(0,0,0,.55);}
-        .adm-nav-open .adm-sidebar{transform:translateX(0);}
-        .adm-overlay{display:block;position:fixed;inset:0;background:rgba(3,6,10,.65);z-index:55;opacity:0;pointer-events:none;transition:opacity .2s;}
-        .adm-nav-open .adm-overlay{opacity:1;pointer-events:auto;}
-        .adm-burger{display:grid;}
         .adm-topbar{flex-wrap:wrap;}
       }
       @media (max-width:640px){
-        .adm-content{padding:1.25rem 1rem 3rem;}
+        .adm-topnav{padding:.5rem .75rem;gap:.6rem;}
+        .adm-toolbar{top:50px;}
+        .adm-brand-text{display:none;}
+        .adm-nav-item{padding:.5rem .65rem;font-size:.85rem;}
+        .adm-topnav-right .adm-nav-label{display:none;}
+        .adm-content{padding:1rem 1rem 3rem;}
+        .adm-topbar{padding:1.1rem 1rem 0;}
         .adm-title{font-size:1.2rem;}
         .adm-crumb{padding:.3rem .6rem;}
       }
@@ -231,60 +234,54 @@ const isInstructors = path.startsWith("/admin/instructors");
     <AdminProtection>
       <AdminAuthGate>
         <div class="adm">
-          <aside class="adm-sidebar" id="admSidebar">
-            <div class="adm-brand">
-              <div class="adm-brand-logo">W</div>
+          <header class="adm-topnav">
+            <a class="adm-brand" href="/admin" title="Dashboard — ringkasan admin" aria-label="CourseWyn Admin — Dashboard">
+              <div class="adm-brand-logo"><img src="/favicon.svg" alt="" width="34" height="34" /></div>
               <div class="adm-brand-text">
                 <div class="adm-brand-name">CourseWyn</div>
                 <div class="adm-brand-sub">Admin Panel</div>
               </div>
-            </div>
-            <nav class="adm-nav">
-              <div class="adm-nav-section">Manage</div>
-              <a class="adm-nav-item" class:list={[{ active: isCoupons }]} href="/admin">
+            </a>
+            <nav class="adm-nav" aria-label="Admin">
+              <a class="adm-nav-item" class:list={[{ active: isDashboard }]} href="/admin" title="Dashboard — ringkasan admin">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span class="adm-nav-label">Dashboard</span>
+              </a>
+              <a class="adm-nav-item" class:list={[{ active: isCoupons }]} href="/admin/coupons" title="Coupons — kelola listing kupon Udemy">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                 <span class="adm-nav-label">Coupons</span>
               </a>
-              <a class="adm-nav-item" class:list={[{ active: isBlog }]} href="/admin/blog">
+              <a class="adm-nav-item" class:list={[{ active: isBlog }]} href="/admin/blog" title="Blog — kelola artikel & panduan">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 <span class="adm-nav-label">Blog</span>
               </a>
-              <a class="adm-nav-item" class:list={[{ active: isInstructors }]} href="/admin/instructors">
+              <a class="adm-nav-item" class:list={[{ active: isInstructors }]} href="/admin/instructors" title="Instructors — kelola foto instructor">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 <span class="adm-nav-label">Instructors</span>
               </a>
             </nav>
-            <div class="adm-sidebar-foot">
-              <a class="adm-nav-item" href="/" target="_blank" rel="noopener">
+            <div class="adm-topnav-right">
+              <a class="adm-nav-item" href="/" target="_blank" rel="noopener" title="View Site — buka situs di tab baru" aria-label="View Site">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                 <span class="adm-nav-label">View Site</span>
               </a>
-              <button class="adm-collapse" id="admCollapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
-              </button>
             </div>
-          </aside>
+          </header>
 
-          <div class="adm-main-col">
-            <div class="adm-overlay" id="admOverlay"></div>
-            <header class="adm-topbar">
-              <button class="adm-burger" id="admBurger" type="button" aria-label="Toggle navigation">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-              </button>
-              <div class="adm-topbar-left">
-                {parent && <a class="adm-crumb" href={parentHref}>← {parent}</a>}
-                <h1 class="adm-title">{title}</h1>
-                {badge && <span class="adm-badge">{badge}</span>}
-                {desc && <p class="adm-desc">{desc}</p>}
-              </div>
-              <div class="adm-topbar-right">
-                <slot name="actions" />
-              </div>
-            </header>
-            <main class="adm-content">
-              <slot />
-            </main>
-          </div>
+          <header class="adm-topbar">
+            <div class="adm-topbar-left">
+              {parent && <a class="adm-crumb" href={parentHref}>← {parent}</a>}
+              <h1 class="adm-title">{title}</h1>
+              {badge && <span class="adm-badge">{badge}</span>}
+              {desc && <p class="adm-desc">{desc}</p>}
+            </div>
+            <div class="adm-topbar-right">
+              <slot name="actions" />
+            </div>
+          </header>
+          <main class="adm-content">
+            <slot />
+          </main>
         </div>
       </AdminAuthGate>
     </AdminProtection>
@@ -293,7 +290,7 @@ const isInstructors = path.startsWith("/admin/instructors");
 
 <script>
   // Pengaman redirect setelah save: kalau halaman edit ter-reload (HMR) sebelum
-  // sempat pindah ke dashboard, reload berikutnya langsung diarahkan ke tujuan.
+  // sempat pindah ke tujuan, reload berikutnya langsung diarahkan ke tujuan.
   const PENDING_REDIRECT_KEY = "adm.pendingRedirect";
   try {
     const raw = sessionStorage.getItem(PENDING_REDIRECT_KEY);
@@ -307,26 +304,4 @@ const isInstructors = path.startsWith("/admin/instructors");
       }
     }
   } catch {}
-
-  const burger = document.getElementById("admBurger");
-  const overlay = document.getElementById("admOverlay");
-  function setNav(open: boolean) {
-    document.body.classList.toggle("adm-nav-open", open);
-  }
-  burger?.addEventListener("click", () => setNav(!document.body.classList.contains("adm-nav-open")));
-  overlay?.addEventListener("click", () => setNav(false));
-  document.querySelectorAll<HTMLAnchorElement>(".adm-nav-item").forEach((a) =>
-    a.addEventListener("click", () => setNav(false))
-  );
-
-  const sidebar = document.getElementById("admSidebar");
-  const collapseBtn = document.getElementById("admCollapse");
-  function setCollapsed(collapsed: boolean) {
-    sidebar?.classList.toggle("collapsed", collapsed);
-    try { localStorage.setItem("adm.sidebar.collapsed", collapsed ? "1" : "0"); } catch {}
-  }
-  try {
-    if (localStorage.getItem("adm.sidebar.collapsed") === "1") sidebar?.classList.add("collapsed");
-  } catch {}
-  collapseBtn?.addEventListener("click", () => setCollapsed(!sidebar?.classList.contains("collapsed")));
 </script>

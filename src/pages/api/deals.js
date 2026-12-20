@@ -47,6 +47,22 @@ export async function POST({ request }) {
   try {
     const body = await request.json();
 
+    // Restore (undo delete dari admin): kembalikan coupon persis seperti semula,
+    // termasuk slug & timestamp aslinya.
+    if (new URL(request.url).searchParams.get('restore') === '1') {
+      const deals = await readDealsFromFile();
+      delete body.discount;
+      const parsed = dealSchema.safeParse(body);
+      if (!parsed.success) {
+        return json({ error: 'Invalid coupon data', issues: parsed.error.issues }, 400);
+      }
+      if (deals.some((d) => d.slug === parsed.data.slug)) {
+        return json({ error: 'Coupon slug already exists' }, 409);
+      }
+      const restored = await createDeal(parsed.data);
+      return json(restored, 201);
+    }
+
     if (Array.isArray(body)) {
       const deals = await readDealsFromFile();
       const created = [];
@@ -112,7 +128,7 @@ export async function PUT({ request, params }) {
     if (!existing && body?.slug) {
       existing = deals.find((d) => d.slug === body.slug);
     }
-    if (!existing) return json({ error: `Coupon not found: "${id}". It may have been renamed — check /admin for the new slug.` }, 404);
+    if (!existing) return json({ error: `Coupon not found: "${id}". It may have been renamed — check /admin/coupons for the new slug.` }, 404);
 
     if (Array.isArray(body?.ids) && body.expiresAt) {
       let updatedCount = 0;
@@ -167,10 +183,12 @@ export async function DELETE({ request }) {
     const id = url.searchParams.get('id');
     if (!id) return json({ error: 'Coupon slug is required' }, 400);
 
+    const deleted = (await readDealsFromFile()).find((d) => d.slug === id) ?? null;
+
     const ok = await deleteDeal(id);
     if (!ok) return json({ error: 'Coupon not found' }, 404);
 
-    return json({ success: true, message: 'Coupon deleted successfully', deletedId: id });
+    return json({ success: true, message: 'Coupon deleted successfully', deletedId: id, deleted });
   } catch (error) {
     console.error('[API] Error deleting coupon:', error);
     return json({ error: error.message || 'Failed to delete coupon' }, 500);

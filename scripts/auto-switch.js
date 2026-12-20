@@ -20,6 +20,7 @@ const CONFIG_BACKUP = path.join(__dirname, '..', 'astro.config.backup.mjs');
 // Server routes that need to be disabled in production
 const SERVER_ROUTES = [
   'src/pages/admin/index.astro',
+  'src/pages/admin/coupons/index.astro',
   'src/pages/admin/coupons/create/index.astro',
   'src/pages/admin/coupons/edit/[id].astro',
   'src/pages/admin/blog/index.astro',

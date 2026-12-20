@@ -17,24 +17,24 @@ function getInitials(name: string): string {
   </div>
 
   <div class="adm-stats">
-    <div class="adm-stat">
+    <a class="adm-stat adm-stat-link" href="/admin/instructors" title="Tampilkan semua instructor">
       <div class="adm-stat-ic">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       </div>
       <div class="adm-stat-body"><div class="adm-stat-num">{instructors.length}</div><div class="adm-stat-lbl">Total Instructors</div></div>
-    </div>
-    <div class="adm-stat">
+    </a>
+    <a class="adm-stat adm-stat-link" href="/admin/instructors?photo=with" title="Tampilkan instructor yang punya foto">
       <div class="adm-stat-ic">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
       </div>
       <div class="adm-stat-body"><div class="adm-stat-num">{withPhoto}</div><div class="adm-stat-lbl">With Photo</div></div>
-    </div>
-    <div class="adm-stat">
+    </a>
+    <a class="adm-stat adm-stat-link" href="/admin/instructors?photo=without" title="Tampilkan instructor tanpa foto (fall back ke inisial)">
       <div class="adm-stat-ic">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
       </div>
       <div class="adm-stat-body"><div class="adm-stat-num">{withoutPhoto}</div><div class="adm-stat-lbl">Initials Fallback</div></div>
-    </div>
+    </a>
   </div>
 
   <div class="adm-card">
@@ -43,6 +43,7 @@ function getInitials(name: string): string {
         <input class="adm-input" id="searchBox" type="search" placeholder="Search instructor name, slug…" autocomplete="off" aria-label="Search instructors" />
         <button class="adm-search-clear" id="clearSearch" type="button" aria-label="Clear search" title="Clear search" hidden>×</button>
       </div>
+      <button class="adm-btn adm-btn-ghost adm-btn-sm" id="photoChip" type="button" hidden title="Hapus filter foto"></button>
       <span class="adm-count" id="countLabel"></span>
     </div>
     <div class="adm-table-wrap">
@@ -59,13 +60,14 @@ function getInitials(name: string): string {
           {instructors.map((ins) => (
             <tr data-row
                 data-initials={getInitials(ins.name)}
+                data-has-photo={ins.image ? "with" : "without"}
                 data-search={[ins.name, ins.slug].join(" ").toLowerCase()}>
               <td>
                 <div class="adm-course">
                   {ins.image ? (
                     <img class="adm-avatar" src={ins.image} alt="" loading="lazy" />
                   ) : (
-                    <div class="adm-avatar" style="display:grid;place-items:center;background:rgba(169, 199, 255,.12);color:#A9C7FF;border:1px solid rgba(169, 199, 255,.30);">{getInitials(ins.name)}</div>
+                    <div class="adm-avatar" style="display:grid;place-items:center;background:rgba(169,199,255,.12);color:#A9C7FF;border:1px solid rgba(169,199,255,.30);">{getInitials(ins.name)}</div>
                   )}
                   <div style="min-width:0;">
                     <a class="adm-link" href={`/instructor/${ins.slug}`} target="_blank">{ins.name}</a>
@@ -102,14 +104,22 @@ function getInitials(name: string): string {
     </div>
     <div class="adm-pagination" id="pager"></div>
   </div>
+
+  <div class="adm-floatbar" id="saveBar" hidden>
+    <span class="adm-floatbar-text" id="saveBarText"></span>
+    <button class="adm-btn adm-btn-primary adm-btn-sm" id="saveAllBtn" type="button">Save all</button>
+    <button class="adm-btn adm-btn-outline adm-btn-sm" id="discardAllBtn" type="button">Discard</button>
+  </div>
 </AdminShell>
 
 <style is:global>
-  /* Shared adm styles live in AdminShell (dark theme). Page-specific responsive tweaks only. */
   @media (max-width:860px){
     .adm-table th:nth-child(2),.adm-table td:nth-child(2){display:none;}
     .adm-link{max-width:160px;}
   }
+  .adm-table{table-layout:fixed;}
+  .adm-table td{overflow:hidden;}
+  .adm-table .adm-link{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}
 </style>
 
 <script>
@@ -120,6 +130,12 @@ function getInitials(name: string): string {
   const emptyRow = document.getElementById("emptyRow") as HTMLElement | null;
   const emptyQuery = document.getElementById("emptyQuery") as HTMLElement | null;
   const emptyClear = document.getElementById("emptyClear") as HTMLButtonElement | null;
+  const photoChip = document.getElementById("photoChip") as HTMLButtonElement;
+  const saveBar = document.getElementById("saveBar") as HTMLElement;
+  const saveBarText = document.getElementById("saveBarText") as HTMLElement;
+  const saveAllBtn = document.getElementById("saveAllBtn") as HTMLButtonElement;
+  const discardAllBtn = document.getElementById("discardAllBtn") as HTMLButtonElement;
+  let photoFilter: "" | "with" | "without" = "";
   const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-row]"));
   const PAGE_SIZE = 100;
   let currentPage = 1;
@@ -137,7 +153,9 @@ function getInitials(name: string): string {
     const q = rawQ.toLowerCase();
     matched = rows.filter((row) => {
       const text = row.dataset.search || "";
-      return !q || text.includes(q);
+      const matchQ = !q || text.includes(q);
+      const matchPhoto = !photoFilter || row.dataset.hasPhoto === photoFilter;
+      return matchQ && matchPhoto;
     });
     const totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
     if (currentPage > totalPages) currentPage = totalPages;
@@ -148,6 +166,7 @@ function getInitials(name: string): string {
     const isEmpty = matched.length === 0;
     if (emptyRow) emptyRow.style.display = isEmpty ? "" : "none";
     if (isEmpty && emptyQuery) emptyQuery.textContent = rawQ ? `"${rawQ}"` : "with current filters";
+    updatePhotoChip();
   }
 
   function renderPage() {
@@ -210,6 +229,114 @@ function getInitials(name: string): string {
   searchBox.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && searchBox.value) clearSearchInput();
   });
+
+  // "/" atau Cmd/Ctrl+K fokus ke search; Esc di dalam search membersihkan query.
+  document.addEventListener("keydown", (e) => {
+    const target = e.target as HTMLElement | null;
+    const typing = !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
+    if (!typing && (e.key === "/" || e.key === "?" || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"))) {
+      e.preventDefault();
+      searchBox.focus();
+      searchBox.select();
+    } else if (e.key === "Escape" && document.activeElement === searchBox) {
+      searchBox.value = "";
+      currentPage = 1;
+      applyFilters();
+    }
+  });
+
+  // ---------- Filter foto (dari kartu statistik / ?photo=with|without) ----------
+  function updatePhotoChip() {
+    photoChip.hidden = !photoFilter;
+    if (photoFilter) photoChip.textContent = (photoFilter === "with" ? "With photo" : "Tanpa foto") + " ×";
+  }
+  function syncPhotoUrl() {
+    history.replaceState(null, "", location.pathname + (photoFilter ? `?photo=${photoFilter}` : ""));
+  }
+  photoChip.addEventListener("click", () => {
+    photoFilter = "";
+    syncPhotoUrl();
+    currentPage = 1;
+    applyFilters();
+  });
+
+  // ---------- Dirty tracking + Save all ----------
+  function rowInput(row: HTMLElement) {
+    return row.querySelector<HTMLInputElement>("[data-image-input]");
+  }
+  function isRowDirty(row: HTMLElement): boolean {
+    return (rowInput(row)?.value ?? "") !== (row.dataset.initialImage || "");
+  }
+  function refreshRowState(row: HTMLElement) {
+    const dirty = isRowDirty(row);
+    row.classList.toggle("adm-row-dirty", dirty);
+    const save = row.querySelector<HTMLButtonElement>("[data-save]");
+    if (save) {
+      save.disabled = !dirty;
+      if (dirty && save.textContent !== "…") save.textContent = "Save";
+    }
+  }
+  function dirtyRows(): HTMLElement[] {
+    return rows.filter((r) => isRowDirty(r));
+  }
+  function updateSaveBar() {
+    const n = dirtyRows().length;
+    saveBar.hidden = n === 0;
+    saveBarText.textContent = `${n} instructor${n === 1 ? "" : "s"} changed`;
+  }
+  rows.forEach((row) => {
+    row.dataset.initialImage = rowInput(row)?.value ?? "";
+    refreshRowState(row);
+  });
+  document.querySelectorAll<HTMLInputElement>("[data-image-input]").forEach((el) => {
+    el.addEventListener("input", () => {
+      const row = el.closest("tr") as HTMLElement | null;
+      if (row) refreshRowState(row);
+      updateSaveBar();
+    });
+  });
+  // Enter di Image URL = save baris ini.
+  document.querySelectorAll<HTMLInputElement>("[data-image-input]").forEach((inp) => {
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const row = inp.closest("tr") as HTMLElement | null;
+        const btn = row?.querySelector<HTMLButtonElement>("[data-save]");
+        if (row && btn && isRowDirty(row)) void saveProfile(btn.dataset.slug || "", row, btn);
+      }
+    });
+  });
+  saveAllBtn.addEventListener("click", async () => {
+    const targets = dirtyRows();
+    if (!targets.length) return;
+    saveAllBtn.disabled = true;
+    discardAllBtn.disabled = true;
+    saveBarText.textContent = `Saving ${targets.length}…`;
+    let ok = 0;
+    let fail = 0;
+    for (const row of targets) {
+      const btn = row.querySelector<HTMLButtonElement>("[data-save]");
+      if (!btn) continue;
+      await saveProfile(btn.dataset.slug || "", row, btn);
+      if (isRowDirty(row)) fail++;
+      else ok++;
+    }
+    saveAllBtn.disabled = false;
+    discardAllBtn.disabled = false;
+    updateSaveBar();
+    if (fail) saveBarText.textContent = `${ok} saved, ${fail} failed — masih dirty.`;
+  });
+  discardAllBtn.addEventListener("click", () => {
+    dirtyRows().forEach((row) => {
+      const input = rowInput(row);
+      if (input) input.value = row.dataset.initialImage || "";
+      refreshRowState(row);
+    });
+    updateSaveBar();
+  });
+
+  const photoParam = new URLSearchParams(location.search).get("photo");
+  if (photoParam === "with" || photoParam === "without") photoFilter = photoParam;
   applyFilters();
 
   function setRowAvatar(row: HTMLElement, image: string) {
@@ -223,28 +350,42 @@ function getInitials(name: string): string {
       img.src = image;
       img.alt = "";
       img.loading = "lazy";
-      if (old) old.replaceWith(img); else course.prepend(img);
+      if (old) old.replaceWith(img);
+      else course.prepend(img);
       if (clearBtn) clearBtn.disabled = false;
     } else {
       const div = document.createElement("div");
       div.className = "adm-avatar";
       div.style.display = "grid";
       div.style.placeItems = "center";
-      div.style.background = "rgba(169, 199, 255,.12)";
+      div.style.background = "rgba(169,199,255,.12)";
       div.style.color = "#A9C7FF";
-      div.style.border = "1px solid rgba(169, 199, 255,.30)";
+      div.style.border = "1px solid rgba(169,199,255,.30)";
       div.textContent = row.dataset.initials || "?";
-      if (old) old.replaceWith(div); else course.prepend(div);
+      if (old) old.replaceWith(div);
+      else course.prepend(div);
       if (clearBtn) clearBtn.disabled = true;
     }
   }
 
-  async function saveImage(slug: string, input: HTMLInputElement, btn: HTMLButtonElement, row: HTMLElement) {
-    const image = input.value.trim();
+  async function saveProfile(slug: string, row: HTMLElement, btn: HTMLButtonElement) {
+    const imageInput = rowInput(row);
+    const image = imageInput?.value.trim() || "";
+    const revertLabel = btn.hasAttribute("data-clear") ? "Clear" : "Save";
+    const flashBtn = (text: string, color: string) => {
+      btn.textContent = text;
+      btn.style.color = color;
+      window.setTimeout(() => {
+        btn.textContent = revertLabel;
+        btn.style.color = "";
+        refreshRowState(row);
+      }, 1600);
+    };
     if (image && !/^https?:\/\//i.test(image)) {
-      alert("Image must be a valid http(s) URL");
+      flashBtn("Invalid URL", "var(--adm-danger)");
       return;
     }
+    const prevDisabled = btn.disabled;
     btn.disabled = true;
     btn.textContent = "…";
     try {
@@ -256,31 +397,40 @@ function getInitials(name: string): string {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Save failed");
       setRowAvatar(row, image);
+      if (imageInput) imageInput.value = image;
+      row.dataset.initialImage = image;
+      row.dataset.hasPhoto = image ? "with" : "without";
+      row.classList.remove("adm-row-dirty");
+      const isClearBtn = btn.hasAttribute("data-clear");
       btn.textContent = image ? "Saved" : "Cleared";
-      btn.disabled = false;
-      setTimeout(() => { btn.textContent = "Save"; }, 1200);
+      btn.disabled = isClearBtn ? !image : true;
+      window.setTimeout(() => {
+        btn.textContent = revertLabel;
+        if (!isClearBtn) refreshRowState(row);
+        else btn.disabled = !image;
+      }, 1200);
+      updateSaveBar();
+      applyFilters();
     } catch (err) {
-      btn.disabled = false;
-      btn.textContent = "Save";
-      alert(`Error: ${(err as Error).message}`);
+      btn.disabled = prevDisabled;
+      flashBtn("Failed", "var(--adm-danger)");
+      console.error(`Save failed for ${slug}:`, err);
     }
   }
 
   document.querySelectorAll<HTMLButtonElement>("[data-save]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const row = btn.closest("tr") as HTMLElement;
-      const input = row.querySelector<HTMLInputElement>("[data-image-input]");
-      if (!input) return;
-      saveImage(btn.dataset.slug || "", input, btn, row);
+      saveProfile(btn.dataset.slug || "", row, btn);
     });
   });
 
   document.querySelectorAll<HTMLButtonElement>("[data-clear]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const row = btn.closest("tr") as HTMLElement;
-      const input = row.querySelector<HTMLInputElement>("[data-image-input]");
-      if (input) input.value = "";
-      saveImage(btn.dataset.slug || "", input || (row.querySelector("input") as HTMLInputElement), btn, row);
+      const imageInput = rowInput(row);
+      if (imageInput) imageInput.value = "";
+      saveProfile(btn.dataset.slug || "", row, btn);
     });
   });
 </script>

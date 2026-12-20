@@ -13,24 +13,24 @@ const draftCount = posts.length - publishedCount;
   </div>
 
   <div class="adm-stats">
-    <div class="adm-stat">
+    <a class="adm-stat adm-stat-link" href="/admin/blog" title="Tampilkan semua posts">
       <div class="adm-stat-ic">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       </div>
       <div class="adm-stat-body"><div class="adm-stat-num">{posts.length}</div><div class="adm-stat-lbl">Total Posts</div></div>
-    </div>
-    <div class="adm-stat">
+    </a>
+    <a class="adm-stat adm-stat-link" href="/admin/blog?status=published" title="Tampilkan posts berstatus Published">
       <div class="adm-stat-ic">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
       </div>
       <div class="adm-stat-body"><div class="adm-stat-num">{publishedCount}</div><div class="adm-stat-lbl">Published</div></div>
-    </div>
-    <div class="adm-stat">
+    </a>
+    <a class="adm-stat adm-stat-link" href="/admin/blog?status=draft" title="Tampilkan posts berstatus Draft">
       <div class="adm-stat-ic">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       </div>
       <div class="adm-stat-body"><div class="adm-stat-num">{draftCount}</div><div class="adm-stat-lbl">Drafts</div></div>
-    </div>
+    </a>
   </div>
 
   <div class="adm-card">
@@ -51,20 +51,21 @@ const draftCount = posts.length - publishedCount;
         <thead>
           <tr>
             <th>Title</th>
-            <th>Status</th>
-            <th>Published</th>
+            <th style="width:120px;">Status</th>
+            <th style="width:180px;">Published</th>
             <th>Tags</th>
-            <th style="text-align:right;">Actions</th>
+            <th style="text-align:right;width:165px;">Actions</th>
           </tr>
         </thead>
         <tbody id="rows">
           {posts.map((p) => (
             <tr data-row
+                data-id={p.slug}
                 data-search={[p.title, p.slug, (p.tags || []).join(" ")].join(" ").toLowerCase()}
                 data-draft={p.draft ? "draft" : "published"}>
               <td>
                 <div class="adm-course">
-                  {p.image && p.image.startsWith("http") ? (
+                  {p.image ? (
                     <img class="adm-thumb" src={p.image} alt="" loading="lazy" />
                   ) : (
                     <div class="adm-thumb" style="display:grid;place-items:center;">
@@ -72,7 +73,7 @@ const draftCount = posts.length - publishedCount;
                     </div>
                   )}
                   <div style="min-width:0;">
-                    <a class="adm-link" href={`/blog/${p.slug}`} target="_blank">{p.title}</a>
+                    <a class="adm-link" href={`/blog/${p.slug}`} target="_blank" title={p.title}>{p.title}</a>
                     <div class="adm-chip">{p.slug}</div>
                   </div>
                 </div>
@@ -114,7 +115,6 @@ const draftCount = posts.length - publishedCount;
 </AdminShell>
 
 <style is:global>
-  /* Shared adm styles live in AdminShell (dark theme). Page-specific responsive tweaks only. */
   @media (max-width:900px){
     .adm-table th:nth-child(3),.adm-table td:nth-child(3){display:none;}
     .adm-link{max-width:220px;}
@@ -123,6 +123,22 @@ const draftCount = posts.length - publishedCount;
     .adm-link{max-width:140px;}
     .adm-stat-num{font-size:1.25rem;}
   }
+  /* Tabel pas selebar container (layout fixed, Title ellipsis/wrap) */
+  .adm-table{table-layout:fixed;}
+  .adm-table td{overflow:hidden;}
+  .adm-table .adm-link{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}
+  @media (max-width:720px){
+    .adm-table{min-width:560px;}
+  }
+  /* Toast (pengganti confirm/alert) */
+  .adm-toasts{position:fixed;right:1rem;bottom:1rem;z-index:120;display:flex;flex-direction:column;gap:.5rem;max-width:min(92vw,420px);}
+  .adm-toast{display:flex;align-items:center;gap:.8rem;background:var(--adm-surface-2);border:1px solid var(--adm-border-soft);color:var(--adm-text);border-radius:.7rem;padding:.7rem .9rem;box-shadow:0 16px 40px rgba(0,0,0,.5);font-size:.88rem;}
+  .adm-toast-error{border-color:rgba(240,113,120,.45);}
+  .adm-toast-msg{flex:1;min-width:0;}
+  .adm-toast-action{background:none;border:0;color:var(--adm-accent);font-weight:800;cursor:pointer;font-family:inherit;font-size:.88rem;padding:.2rem .3rem;flex-shrink:0;}
+  .adm-toast-action:disabled{opacity:.5;cursor:wait;}
+  .adm-toast-close{background:none;border:0;color:var(--adm-muted);font-size:1.05rem;line-height:1;cursor:pointer;font-family:inherit;padding:.2rem .3rem;flex-shrink:0;}
+  .adm-toast-close:hover{color:var(--adm-text);}
 </style>
 
 <script>
@@ -135,6 +151,7 @@ const draftCount = posts.length - publishedCount;
   const emptyQuery = document.getElementById("emptyQuery") as HTMLElement | null;
   const emptyClear = document.getElementById("emptyClear") as HTMLButtonElement | null;
   const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-row]"));
+  const tbodyEl = document.getElementById("rows") as HTMLElement;
   const PAGE_SIZE = 50;
   let currentPage = 1;
   let matched: HTMLElement[] = [];
@@ -166,6 +183,7 @@ const draftCount = posts.length - publishedCount;
     const isEmpty = matched.length === 0;
     if (emptyRow) emptyRow.style.display = isEmpty ? "" : "none";
     if (isEmpty && emptyQuery) emptyQuery.textContent = rawQ ? `"${rawQ}"` : "with current filters";
+    syncUrl();
   }
 
   function renderPage() {
@@ -188,6 +206,7 @@ const draftCount = posts.length - publishedCount;
     if (!opts.disabled && !opts.current) b.addEventListener("click", () => {
       currentPage = page;
       applyFilters();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
     return b;
   }
@@ -230,6 +249,27 @@ const draftCount = posts.length - publishedCount;
     pager.appendChild(makePgBtn("Next ›", currentPage + 1, { disabled: currentPage === totalPages }));
   }
 
+  // Simpan filter/halaman ke URL (?q=&status=&page=) supaya tahan refresh & tombol Back.
+  function syncUrl() {
+    const params = new URLSearchParams();
+    const q = searchBox.value.trim();
+    if (q) params.set("q", q);
+    if (draftFilter.value) params.set("status", draftFilter.value);
+    if (currentPage > 1) params.set("page", String(currentPage));
+    const qs = params.toString();
+    history.replaceState(null, "", qs ? `${location.pathname}?${qs}` : location.pathname);
+  }
+
+  function initFromUrl() {
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q");
+    if (q) searchBox.value = q;
+    const status = params.get("status");
+    if (status && Array.from(draftFilter.options).some((o) => o.value === status)) draftFilter.value = status;
+    const page = parseInt(params.get("page") || "", 10);
+    if (!isNaN(page) && page > 0) currentPage = page;
+  }
+
   searchBox.addEventListener("input", () => { currentPage = 1; applyFilters(); });
   searchBox.addEventListener("search", () => { currentPage = 1; applyFilters(); });
   draftFilter.addEventListener("change", () => { currentPage = 1; applyFilters(); });
@@ -238,28 +278,145 @@ const draftCount = posts.length - publishedCount;
   searchBox.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && searchBox.value) clearAllFilters();
   });
+
+  // "/" atau Cmd/Ctrl+K fokus ke search; Esc di dalam search membersihkan query.
+  document.addEventListener("keydown", (e) => {
+    const target = e.target as HTMLElement | null;
+    const typing = !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
+    if (!typing && (e.key === "/" || e.key === "?" || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"))) {
+      e.preventDefault();
+      searchBox.focus();
+      searchBox.select();
+    }
+  });
+
+  initFromUrl();
   applyFilters();
 
-  document.querySelectorAll<HTMLButtonElement>("[data-delete]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const slug = btn.dataset.id || "";
-      const title = btn.closest("tr")?.querySelector(".adm-link")?.textContent || slug;
-      if (!confirm(`Delete blog post "${title}"?\n\nThis permanently deletes the file.`)) return;
+  // ---------- Toast (pengganti confirm/alert) ----------
+  interface ToastOpts {
+    message: string;
+    tone?: "error" | "success";
+    actionLabel?: string;
+    onAction?: () => void | Promise<void>;
+    duration?: number;
+  }
+  function showToast(opts: ToastOpts): () => void {
+    let container = document.getElementById("admToasts");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "admToasts";
+      container.className = "adm-toasts";
+      document.body.appendChild(container);
+    }
+    const el = document.createElement("div");
+    el.className = "adm-toast" + (opts.tone === "error" ? " adm-toast-error" : "");
+    const msg = document.createElement("span");
+    msg.className = "adm-toast-msg";
+    msg.textContent = opts.message;
+    el.appendChild(msg);
+    let dismissed = false;
+    let timer = 0;
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      window.clearTimeout(timer);
+      el.remove();
+    };
+    if (opts.actionLabel && opts.onAction) {
+      const actionBtn = document.createElement("button");
+      actionBtn.type = "button";
+      actionBtn.className = "adm-toast-action";
+      actionBtn.textContent = opts.actionLabel;
+      const onAction = opts.onAction;
+      actionBtn.addEventListener("click", async () => {
+        actionBtn.disabled = true;
+        actionBtn.textContent = "…";
+        try {
+          await onAction();
+        } catch {}
+        dismiss();
+      });
+      el.appendChild(actionBtn);
+    }
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "adm-toast-close";
+    closeBtn.setAttribute("aria-label", "Dismiss");
+    closeBtn.textContent = "×";
+    closeBtn.addEventListener("click", dismiss);
+    el.appendChild(closeBtn);
+    container.appendChild(el);
+    timer = window.setTimeout(dismiss, opts.duration ?? 4000);
+    return dismiss;
+  }
 
-      btn.disabled = true;
-      btn.textContent = "…";
-      try {
-        const res = await fetch(`/api/blog?slug=${encodeURIComponent(slug)}`, { method: "DELETE" });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Delete failed");
-        btn.closest("tr")?.remove();
-        currentPage = 1;
-        applyFilters();
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = "Delete";
-        alert(`Error: ${(err as Error).message}`);
-      }
+  // ---------- Delete dengan toast + Undo (restore via API) ----------
+  interface DeletedPost {
+    rowEl: HTMLElement;
+    origIndex: number;
+    slug: string;
+    title: string;
+    deleted?: { slug: string; data: Record<string, unknown>; body: string };
+  }
+  function restoreRow(item: DeletedPost) {
+    const at = Math.min(item.origIndex, rows.length);
+    rows.splice(at, 0, item.rowEl);
+    const nextRow = rows[at + 1];
+    if (nextRow) tbodyEl.insertBefore(item.rowEl, nextRow);
+    else if (emptyRow) tbodyEl.insertBefore(item.rowEl, emptyRow);
+    else tbodyEl.appendChild(item.rowEl);
+    applyFilters();
+  }
+  async function deletePost(rowEl: HTMLElement) {
+    const item: DeletedPost = {
+      rowEl,
+      origIndex: rows.indexOf(rowEl),
+      slug: rowEl.dataset.id || "",
+      title: rowEl.querySelector(".adm-link")?.textContent?.trim() || rowEl.dataset.id || "",
+    };
+    rowEl.remove();
+    const idx = rows.indexOf(rowEl);
+    if (idx >= 0) rows.splice(idx, 1);
+    applyFilters();
+
+    let deleted: DeletedPost["deleted"];
+    try {
+      const res = await fetch(`/api/blog?slug=${encodeURIComponent(item.slug)}`, { method: "DELETE" });
+      const data = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string; deleted?: DeletedPost["deleted"] };
+      if (!res.ok || !data.success) throw new Error(data.error || "Delete failed");
+      deleted = data.deleted ?? null as unknown as DeletedPost["deleted"];
+    } catch {
+      restoreRow(item);
+      showToast({ message: "Delete gagal — baris dikembalikan.", tone: "error" });
+      return;
+    }
+
+    showToast({
+      message: `"${item.title}" deleted`,
+      actionLabel: deleted ? "Undo" : undefined,
+      duration: 6000,
+      onAction: async () => {
+        if (!deleted) return;
+        try {
+          const res = await fetch("/api/blog?restore=1", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(deleted),
+          });
+          if (!res.ok) throw new Error("Restore failed");
+          restoreRow(item);
+          showToast({ message: "Post dipulihkan." });
+        } catch {
+          showToast({ message: "Post gagal dipulihkan.", tone: "error" });
+        }
+      },
+    });
+  }
+  document.querySelectorAll<HTMLButtonElement>("[data-delete]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const row = btn.closest("tr") as HTMLElement | null;
+      if (row) void deletePost(row);
     });
   });
 </script>

@@ -1,0 +1,736 @@
+---
+import AdminShell from "../../../components/admin/AdminShell.astro";
+import { readDeals } from "../../../lib/store";
+
+const allDeals = await readDeals();
+const now = Date.now();
+
+const DAY = 86400000;
+const rows = allDeals.map((d) => {
+  const expiresTs = d.expiresAt ? new Date(d.expiresAt).getTime() : NaN;
+  const hasExpiry = !isNaN(expiresTs);
+  const updatedTs = new Date(d.updatedAt ?? d.createdAt ?? "").getTime();
+  const expired = hasExpiry && expiresTs < now;
+  const expiring = !expired && hasExpiry && expiresTs - now <= 3 * DAY;
+  const stale = !expired && !isNaN(updatedTs) && now - updatedTs >= 7 * DAY;
+  // Status utama mengikuti definisi situs publik CourseWyn: active = belum expired.
+  // Expiring & stale adalah flag tambahan (subset dari active), BUKAN bucket terpisah —
+  // kalau dibuat eksklusif ala coursespeak, kupon yang masih valid hilang dari filter Active.
+  const statusKey = expired ? "expired" : "active";
+  return {
+    slug: d.slug,
+    title: d.title,
+    image: d.image ?? "",
+    category: d.category,
+    subcategory: d.subcategory ?? "",
+    price: d.price,
+    originalPrice: d.originalPrice ?? 0,
+    coupon: d.coupon ?? "",
+    instructor: d.instructor ?? "",
+    updatedAt: d.updatedAt ?? d.createdAt ?? "",
+    updatedTs: isNaN(updatedTs) ? 0 : updatedTs,
+    expired,
+    expiring,
+    stale,
+    statusKey,
+  };
+});
+
+const activeCount = rows.filter((r) => !r.expired).length;
+const expiredCount = rows.filter((r) => r.expired).length;
+const expiringCount = rows.filter((r) => r.expiring).length;
+const staleCount = rows.filter((r) => r.stale).length;
+---
+
+<AdminShell title="Coupons" desc="Manage Udemy coupon listings" badge={`${rows.length} coupons`} parent="Admin" parentHref="/admin">
+  <div slot="actions">
+    <a class="adm-btn adm-btn-primary" href="/admin/coupons/create">+ New Coupon</a>
+  </div>
+
+  <div class="adm-stats">
+    <a class="adm-stat adm-stat-link" href="/admin/coupons" title="Tampilkan semua coupons">
+      <div class="adm-stat-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      </div>
+      <div class="adm-stat-body"><div class="adm-stat-num">{rows.length.toLocaleString()}</div><div class="adm-stat-lbl">Total Coupons</div></div>
+    </a>
+    <a class="adm-stat adm-stat-link" href="/admin/coupons?status=active" title="Tampilkan coupons berstatus Active">
+      <div class="adm-stat-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <div class="adm-stat-body"><div class="adm-stat-num">{activeCount.toLocaleString()}</div><div class="adm-stat-lbl">Active</div></div>
+    </a>
+    <a class="adm-stat adm-stat-link" href="/admin/coupons?status=expired" title="Tampilkan coupons berstatus Expired">
+      <div class="adm-stat-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="adm-stat-body"><div class="adm-stat-num">{expiredCount.toLocaleString()}</div><div class="adm-stat-lbl">Expired</div></div>
+    </a>
+    <a class="adm-stat adm-stat-link" href="/admin/coupons?status=stale" title="Tampilkan coupons Stale (7+ hari tidak diperbarui)">
+      <div class="adm-stat-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="adm-stat-body"><div class="adm-stat-num">{staleCount}</div><div class="adm-stat-lbl">Stale (7+ days)</div></div>
+    </a>
+  </div>
+
+  <div class="adm-card">
+    <div class="adm-toolbar">
+      <div class="adm-search-wrap">
+        <input class="adm-input" id="searchBox" type="search" placeholder="Search title, coupon code, category…" autocomplete="off" aria-label="Search coupons" />
+        <button class="adm-search-clear" id="clearSearch" type="button" aria-label="Clear search" title="Clear search" hidden>×</button>
+      </div>
+      <select class="adm-select" id="catFilter" style="max-width:220px;">
+        <option value="">All categories</option>
+        {[...new Set(allDeals.map((d) => d.category).filter(Boolean))].sort().map((cat) => (
+          <option value={cat}>{cat}</option>
+        ))}
+      </select>
+      <select class="adm-select" id="statusFilter" style="max-width:200px;">
+        <option value="">All status</option>
+        <option value="active">Active ({activeCount})</option>
+        <option value="expiring">Expiring soon ({expiringCount})</option>
+        <option value="stale">Stale 7+ days ({staleCount})</option>
+        <option value="expired">Expired ({expiredCount})</option>
+      </select>
+      <select class="adm-select" id="pageSizeSel" style="max-width:130px;" title="Rows per page" aria-label="Rows per page">
+        <option value="25">25 / page</option>
+        <option value="50" selected>50 / page</option>
+        <option value="100">100 / page</option>
+      </select>
+      <button class="adm-btn adm-btn-outline adm-btn-sm" id="densityBtn" type="button" aria-pressed="false" title="Toggle compact rows">Compact</button>
+      <span class="adm-count" id="countLabel"></span>
+    </div>
+    <div class="adm-table-wrap">
+      <table class="adm-table" id="couponsTable">
+        <thead>
+          <tr>
+            <th style="width:38px;"><input type="checkbox" id="selectAllPage" title="Pilih semua baris di halaman ini" aria-label="Pilih semua baris di halaman ini" /></th>
+            <th><button type="button" class="adm-sort-btn" data-sort-key="title" title="Urutkan menurut judul">Title <span class="adm-sort-arrow"></span></button></th>
+            <th style="width:150px;">Instructor</th>
+            <th style="width:130px;">Category</th>
+            <th style="width:120px;">Price</th>
+            <th style="width:190px;">Coupon Code</th>
+            <th style="width:180px;"><button type="button" class="adm-sort-btn" data-sort-key="updated" title="Urutkan menurut terakhir diubah">Updated <span class="adm-sort-arrow"></span></button></th>
+            <th style="text-align:right;width:165px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          {rows.map((r) => (
+            <tr data-row
+                data-search={[r.title, r.category, r.subcategory, r.instructor, r.slug, r.coupon].join(" ").toLowerCase()}
+                data-status={r.statusKey}
+                data-expiring={r.expiring ? "1" : "0"}
+                data-stale={r.stale ? "1" : "0"}
+                data-category={r.category}
+                data-title={r.title.toLowerCase()}
+                data-updated={r.updatedTs}
+                data-id={r.slug}>
+              <td><input type="checkbox" class="adm-row-check" data-id={r.slug} aria-label={`Pilih ${r.title}`} /></td>
+              <td>
+                <div class="adm-course">
+                  {r.image ? (
+                    <img class="adm-thumb" src={r.image} alt="" loading="lazy" />
+                  ) : (
+                    <div class="adm-thumb" style="display:grid;place-items:center;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    </div>
+                  )}
+                  <div style="min-width:0;">
+                    <a class="adm-link" href={`/coupon/${r.slug}`} target="_blank" title={r.title}>{r.title}</a>
+                    <div class="adm-chip">{r.slug}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                {r.instructor ? r.instructor : <span class="adm-muted">—</span>}
+              </td>
+              <td>
+                {r.category}
+                {r.subcategory && <div class="adm-sub">{r.subcategory}</div>}
+              </td>
+              <td>
+                <span class="adm-price">${r.price.toFixed(2)}{r.originalPrice > r.price && <s>${r.originalPrice.toFixed(2)}</s>}</span>
+              </td>
+              <td>
+                {r.coupon ? (
+                  <code class="adm-coupon">{r.coupon}</code>
+                ) : (
+                  <span class="adm-muted">—</span>
+                )}
+              </td>
+              <td class="adm-muted">{r.updatedAt ? new Date(r.updatedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "—"}</td>
+              <td>
+                <div class="adm-actions" style="justify-content:flex-end;">
+                  <a class="adm-btn adm-btn-ghost adm-btn-sm" href={`/admin/coupons/edit/${r.slug}`}>Edit</a>
+                  <button class="adm-btn adm-btn-danger adm-btn-sm" type="button" data-delete data-id={r.slug}>Delete</button>
+                </div>
+              </td>
+            </tr>
+          ))}
+          <tr id="emptyRow" class="adm-empty-row" style="display:none;">
+            <td colspan="8">
+              <div class="adm-empty">
+                <div style="font-size:1.6rem;line-height:1;" aria-hidden="true">🔍</div>
+                <p style="margin:.75rem 0 0;">No coupons found for <strong id="emptyQuery"></strong></p>
+                <p class="adm-hint" style="margin:.35rem 0 0;">Try a different keyword or clear the search to show all coupons.</p>
+                <div class="adm-empty-actions">
+                  <button class="adm-btn adm-btn-outline adm-btn-sm" id="emptyClear" type="button">Clear search ✕</button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="adm-pagination" id="pager"></div>
+  </div>
+
+  <div class="adm-floatbar" id="bulkBar" hidden>
+    <span class="adm-floatbar-text" id="bulkCount"></span>
+    <button class="adm-btn adm-btn-outline adm-btn-sm" id="bulkSelectFiltered" type="button" hidden>Select all filtered</button>
+    <button class="adm-btn adm-btn-ghost adm-btn-sm" id="bulkCopy" type="button">Copy coupons</button>
+    <button class="adm-btn adm-btn-danger adm-btn-sm" id="bulkDelete" type="button">Delete</button>
+    <button class="adm-btn adm-btn-outline adm-btn-sm" id="bulkClear" type="button">Clear</button>
+  </div>
+</AdminShell>
+
+<style is:global>
+  /* Kolom disembunyikan bertahap mengikuti lebar konten full-width.
+     Urutan kolom: 1 checkbox, 2 Title, 3 Instructor, 4 Category, 5 Price, 6 Coupon, 7 Updated, 8 Actions.
+     Updated sengaja tidak pernah disembunyikan — tanggal update selalu terlihat.
+     Instructor/Category/Price disembunyikan lebih awal supaya Updated tidak tertutup kolom Actions yang
+     sticky saat lebar CSS viewport kecil (mis. monitor 24" FHD dengan scaling Windows 150% = ~1280px CSS). */
+  @media (max-width:1550px){
+    .adm-table th:nth-child(3),.adm-table td:nth-child(3){display:none;}
+  }
+  @media (max-width:1250px){
+    .adm-table th:nth-child(4),.adm-table td:nth-child(4),
+    .adm-table th:nth-child(5),.adm-table td:nth-child(5){display:none;}
+  }
+  @media (max-width:950px){
+    .adm-link{max-width:280px;}
+  }
+  @media (max-width:720px){
+    .adm-link{max-width:200px;}
+    .adm-stat-num{font-size:1.25rem;}
+  }
+  @media (max-width:520px){
+    .adm-link{max-width:150px;}
+  }
+  /* Tabel pas selebar container tanpa scroll horizontal: layout fixed memakai lebar kolom dari header,
+     Title mendapat sisa ruang dan di-ellipsis bila terlalu panjang (teks penuh via atribut title di link). */
+  .adm-table{table-layout:fixed;}
+  .adm-table td{overflow:hidden;}
+  /* Judul panjang membungkus ke baris bawahnya di dalam sel (bukan terpotong ke samping) */
+  .adm-table .adm-link{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}
+  .adm-coupon{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top;}
+  @media (max-width:950px){
+    .adm-table{min-width:760px;}
+  }
+  /* Density compact */
+  .adm-table--compact td{padding:.45rem 1rem;font-size:.85rem;}
+  .adm-table--compact .adm-thumb{width:40px;height:28px;}
+  /* Baris terpilih */
+  tr:has(.adm-row-check:checked){background:rgba(169,199,255,.06);}
+  /* Toast (pengganti confirm/alert) */
+  .adm-toasts{position:fixed;right:1rem;bottom:1rem;z-index:120;display:flex;flex-direction:column;gap:.5rem;max-width:min(92vw,420px);}
+  .adm-toast{display:flex;align-items:center;gap:.8rem;background:var(--adm-surface-2);border:1px solid var(--adm-border-soft);color:var(--adm-text);border-radius:.7rem;padding:.7rem .9rem;box-shadow:0 16px 40px rgba(0,0,0,.5);font-size:.88rem;}
+  .adm-toast-error{border-color:rgba(240,113,120,.45);}
+  .adm-toast-msg{flex:1;min-width:0;}
+  .adm-toast-action{background:none;border:0;color:var(--adm-accent);font-weight:800;cursor:pointer;font-family:inherit;font-size:.88rem;padding:.2rem .3rem;flex-shrink:0;}
+  .adm-toast-action:disabled{opacity:.5;cursor:wait;}
+  .adm-toast-close{background:none;border:0;color:var(--adm-muted);font-size:1.05rem;line-height:1;cursor:pointer;font-family:inherit;padding:.2rem .3rem;flex-shrink:0;}
+  .adm-toast-close:hover{color:var(--adm-text);}
+</style>
+
+<script>
+  const searchBox = document.getElementById("searchBox") as HTMLInputElement;
+  const catFilter = document.getElementById("catFilter") as HTMLSelectElement;
+  const statusFilter = document.getElementById("statusFilter") as HTMLSelectElement;
+  const countLabel = document.getElementById("countLabel") as HTMLElement;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-row]"));
+  const pager = document.getElementById("pager") as HTMLElement;
+  const clearSearch = document.getElementById("clearSearch") as HTMLButtonElement | null;
+  const emptyRow = document.getElementById("emptyRow") as HTMLElement | null;
+  const emptyQuery = document.getElementById("emptyQuery") as HTMLElement | null;
+  const emptyClear = document.getElementById("emptyClear") as HTMLButtonElement | null;
+  const pageSizeSel = document.getElementById("pageSizeSel") as HTMLSelectElement;
+  const densityBtn = document.getElementById("densityBtn") as HTMLButtonElement;
+  const couponsTable = document.getElementById("couponsTable") as HTMLTableElement;
+  const selectAllPage = document.getElementById("selectAllPage") as HTMLInputElement;
+  const bulkBar = document.getElementById("bulkBar") as HTMLElement;
+  const bulkCount = document.getElementById("bulkCount") as HTMLElement;
+  const bulkSelectFiltered = document.getElementById("bulkSelectFiltered") as HTMLButtonElement;
+  const bulkCopy = document.getElementById("bulkCopy") as HTMLButtonElement;
+  const bulkDelete = document.getElementById("bulkDelete") as HTMLButtonElement;
+  const bulkClear = document.getElementById("bulkClear") as HTMLButtonElement;
+  const selectedIds = new Set<string>();
+  let PAGE_SIZE = 50;
+  let currentPage = 1;
+  let matched: HTMLElement[] = [];
+
+  const tbodyEl = document.getElementById("rows") as HTMLElement;
+  const originalRows = [...rows];
+  type SortKey = "title" | "updated";
+  const SORT_DEFAULT_DIR: Record<SortKey, number> = { title: 1, updated: -1 };
+  let sortKey: SortKey | "" = "";
+  let sortDir = 1;
+
+  function clearAllFilters(focus = true) {
+    searchBox.value = "";
+    catFilter.value = "";
+    statusFilter.value = "";
+    currentPage = 1;
+    sortKey = "";
+    sortDir = 1;
+    applySortOrder();
+    applyFilters();
+    if (focus) searchBox.focus();
+  }
+
+  function applyFilters() {
+    const rawQ = searchBox.value.trim();
+    const q = rawQ.toLowerCase();
+    const cat = catFilter.value;
+    const status = statusFilter.value;
+    matched = rows.filter((row) => {
+      const text = row.dataset.search || "";
+      const rowCat = row.dataset.category || "";
+      const matchQ = !q || text.includes(q);
+      const matchCat = !cat || rowCat.startsWith(cat);
+      // active/expired = status utama; expiring/stale = flag subset dari active.
+      const matchStatus =
+        !status ||
+        (status === "expiring"
+          ? row.dataset.expiring === "1"
+          : status === "stale"
+            ? row.dataset.stale === "1"
+            : row.dataset.status === status);
+      return matchQ && matchCat && matchStatus;
+    });
+    const totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    renderPage();
+    countLabel.textContent = `${matched.length} / ${rows.length} shown`;
+    renderPager(totalPages);
+    if (clearSearch) clearSearch.hidden = !rawQ && !cat && !status;
+    const isEmpty = matched.length === 0;
+    if (emptyRow) emptyRow.style.display = isEmpty ? "" : "none";
+    if (isEmpty && emptyQuery) emptyQuery.textContent = rawQ ? `"${rawQ}"` : "with current filters";
+    syncUrl();
+  }
+
+  function renderPage() {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+    rows.forEach((row) => {
+      row.style.display = "none";
+    });
+    matched.slice(start, end).forEach((row) => {
+      row.style.display = "";
+    });
+    rows.forEach((row) => {
+      const cb = row.querySelector<HTMLInputElement>(".adm-row-check");
+      if (cb) cb.checked = selectedIds.has(row.dataset.id || "");
+    });
+    updateBulkBar();
+  }
+
+  function makePgBtn(label: string, page: number, opts: { disabled?: boolean; current?: boolean } = {}) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "adm-pg-btn" + (opts.current ? " current" : "");
+    b.textContent = label;
+    b.disabled = !!opts.disabled;
+    if (!opts.disabled && !opts.current) b.addEventListener("click", () => {
+      currentPage = page;
+      applyFilters();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    return b;
+  }
+
+  function makePgEllipsis() {
+    const s = document.createElement("span");
+    s.className = "adm-pg-info";
+    s.textContent = "…";
+    return s;
+  }
+
+  function renderPager(totalPages: number) {
+    pager.innerHTML = "";
+    if (totalPages <= 1) return;
+    const info = document.createElement("span");
+    info.className = "adm-pg-info";
+    info.textContent = `Page ${currentPage} of ${totalPages}`;
+    pager.appendChild(info);
+    pager.appendChild(makePgBtn("‹ Prev", currentPage - 1, { disabled: currentPage === 1 }));
+    const windowSize = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(windowSize / 2));
+    let endPage = Math.min(totalPages, startPage + windowSize - 1);
+    startPage = Math.max(1, endPage - windowSize + 1);
+    if (startPage > 1) {
+      pager.appendChild(makePgBtn("1", 1, { current: currentPage === 1 }));
+      if (startPage > 2) pager.appendChild(makePgEllipsis());
+    }
+    for (let p = startPage; p <= endPage; p++) {
+      pager.appendChild(makePgBtn(String(p), p, { current: p === currentPage }));
+    }
+    if (endPage < totalPages) {
+      if (endPage < totalPages - 1) pager.appendChild(makePgEllipsis());
+      pager.appendChild(makePgBtn(String(totalPages), totalPages, { current: currentPage === totalPages }));
+    }
+    pager.appendChild(makePgBtn("Next ›", currentPage + 1, { disabled: currentPage === totalPages }));
+  }
+
+  // Simpan filter/halaman/sort ke URL (?q=&cat=&status=&page=&sort=&dir=) supaya tahan refresh & tombol Back.
+  function syncUrl() {
+    const params = new URLSearchParams();
+    const q = searchBox.value.trim();
+    if (q) params.set("q", q);
+    if (catFilter.value) params.set("cat", catFilter.value);
+    if (statusFilter.value) params.set("status", statusFilter.value);
+    if (currentPage > 1) params.set("page", String(currentPage));
+    if (PAGE_SIZE !== 50) params.set("per", String(PAGE_SIZE));
+    if (sortKey) {
+      params.set("sort", sortKey);
+      params.set("dir", sortDir === 1 ? "asc" : "desc");
+    }
+    const qs = params.toString();
+    history.replaceState(null, "", qs ? `${location.pathname}?${qs}` : location.pathname);
+  }
+
+  function applySortOrder() {
+    const ordered = sortKey
+      ? [...rows].sort((a, b) => {
+          if (sortKey === "title") return (a.dataset.title || "").localeCompare(b.dataset.title || "") * sortDir;
+          const va = parseFloat(a.dataset.updated || "0") || 0;
+          const vb = parseFloat(b.dataset.updated || "0") || 0;
+          return (va - vb) * sortDir;
+        })
+      : [...originalRows];
+    ordered.forEach((r) => tbodyEl.appendChild(r));
+    if (emptyRow) tbodyEl.appendChild(emptyRow);
+    document.querySelectorAll<HTMLButtonElement>(".adm-sort-btn").forEach((btn) => {
+      const active = btn.dataset.sortKey === sortKey;
+      btn.classList.toggle("sorted", active);
+      const arrow = btn.querySelector(".adm-sort-arrow");
+      if (arrow) arrow.textContent = active ? (sortDir === 1 ? "↑" : "↓") : "";
+    });
+  }
+
+  function initFromUrl() {
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q");
+    if (q) searchBox.value = q;
+    const cat = params.get("cat");
+    if (cat && Array.from(catFilter.options).some((o) => o.value === cat)) catFilter.value = cat;
+    const status = params.get("status");
+    if (status && Array.from(statusFilter.options).some((o) => o.value === status)) statusFilter.value = status;
+    const page = parseInt(params.get("page") || "", 10);
+    if (!isNaN(page) && page > 0) currentPage = page;
+    const per = parseInt(params.get("per") || "", 10);
+    if ([25, 50, 100].includes(per)) {
+      PAGE_SIZE = per;
+      pageSizeSel.value = String(per);
+    }
+    const sort = params.get("sort") as SortKey | null;
+    if (sort && sort in SORT_DEFAULT_DIR) {
+      sortKey = sort;
+      sortDir = params.get("dir") === "asc" ? 1 : params.get("dir") === "desc" ? -1 : SORT_DEFAULT_DIR[sort];
+    }
+    applySortOrder();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>(".adm-sort-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.sortKey as SortKey;
+      if (sortKey === key) {
+        sortDir = -sortDir;
+      } else {
+        sortKey = key;
+        sortDir = SORT_DEFAULT_DIR[key];
+      }
+      currentPage = 1;
+      applySortOrder();
+      applyFilters();
+    });
+  });
+
+  // "/" atau Cmd/Ctrl+K fokus ke search; Esc di dalam search membersihkan query.
+  document.addEventListener("keydown", (e) => {
+    const target = e.target as HTMLElement | null;
+    const typing = !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
+    if (!typing && (e.key === "/" || e.key === "?" || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"))) {
+      e.preventDefault();
+      searchBox.focus();
+      searchBox.select();
+    } else if (e.key === "Escape" && document.activeElement === searchBox) {
+      searchBox.value = "";
+      currentPage = 1;
+      applyFilters();
+    }
+  });
+
+  // ---------- Toast (pengganti confirm/alert) ----------
+  interface ToastOpts {
+    message: string;
+    tone?: "error" | "success";
+    actionLabel?: string;
+    onAction?: () => void | Promise<void>;
+    duration?: number;
+  }
+  function showToast(opts: ToastOpts): () => void {
+    let container = document.getElementById("admToasts");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "admToasts";
+      container.className = "adm-toasts";
+      document.body.appendChild(container);
+    }
+    const el = document.createElement("div");
+    el.className = "adm-toast" + (opts.tone === "error" ? " adm-toast-error" : "");
+    const msg = document.createElement("span");
+    msg.className = "adm-toast-msg";
+    msg.textContent = opts.message;
+    el.appendChild(msg);
+    let dismissed = false;
+    let timer = 0;
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      window.clearTimeout(timer);
+      el.remove();
+    };
+    if (opts.actionLabel && opts.onAction) {
+      const actionBtn = document.createElement("button");
+      actionBtn.type = "button";
+      actionBtn.className = "adm-toast-action";
+      actionBtn.textContent = opts.actionLabel;
+      const onAction = opts.onAction;
+      actionBtn.addEventListener("click", async () => {
+        actionBtn.disabled = true;
+        actionBtn.textContent = "…";
+        try {
+          await onAction();
+        } catch {}
+        dismiss();
+      });
+      el.appendChild(actionBtn);
+    }
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "adm-toast-close";
+    closeBtn.setAttribute("aria-label", "Dismiss");
+    closeBtn.textContent = "×";
+    closeBtn.addEventListener("click", dismiss);
+    el.appendChild(closeBtn);
+    container.appendChild(el);
+    timer = window.setTimeout(dismiss, opts.duration ?? 4000);
+    return dismiss;
+  }
+
+  // ---------- Seleksi baris & bulk actions ----------
+  function visibleRows(): HTMLElement[] {
+    return matched.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  }
+  function updateBulkBar() {
+    const n = selectedIds.size;
+    bulkBar.hidden = n === 0;
+    bulkCount.textContent = `${n} selected`;
+    bulkSelectFiltered.hidden = !(matched.length > n);
+    const vis = visibleRows();
+    const selVis = vis.filter((r) => selectedIds.has(r.dataset.id || "")).length;
+    selectAllPage.checked = vis.length > 0 && selVis === vis.length;
+    selectAllPage.indeterminate = selVis > 0 && selVis < vis.length;
+  }
+  function setSelected(row: HTMLElement, on: boolean) {
+    const id = row.dataset.id || "";
+    if (!id) return;
+    if (on) selectedIds.add(id);
+    else selectedIds.delete(id);
+    const cb = row.querySelector<HTMLInputElement>(".adm-row-check");
+    if (cb) cb.checked = on;
+  }
+  selectAllPage.addEventListener("change", () => {
+    visibleRows().forEach((r) => setSelected(r, selectAllPage.checked));
+    updateBulkBar();
+  });
+  document.querySelectorAll<HTMLInputElement>(".adm-row-check").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      const row = cb.closest("tr") as HTMLElement | null;
+      if (!row) return;
+      if (cb.checked) selectedIds.add(row.dataset.id || "");
+      else selectedIds.delete(row.dataset.id || "");
+      updateBulkBar();
+    });
+  });
+  bulkSelectFiltered.addEventListener("click", () => {
+    matched.forEach((r) => setSelected(r, true));
+    updateBulkBar();
+  });
+  bulkClear.addEventListener("click", () => {
+    selectedIds.clear();
+    document.querySelectorAll<HTMLInputElement>(".adm-row-check").forEach((cb) => (cb.checked = false));
+    updateBulkBar();
+  });
+  bulkCopy.addEventListener("click", async () => {
+    const coupons = rows
+      .filter((r) => selectedIds.has(r.dataset.id || ""))
+      .map((r) => r.querySelector(".adm-coupon")?.textContent?.trim() || "")
+      .filter(Boolean);
+    if (!coupons.length) {
+      showToast({ message: "Tidak ada coupon code di pilihan.", tone: "error" });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(coupons.join("\n"));
+      showToast({ message: `${coupons.length} coupon code disalin.` });
+    } catch {
+      showToast({ message: "Gagal menyalin ke clipboard.", tone: "error" });
+    }
+  });
+
+  // ---------- Page size & density ----------
+  pageSizeSel.addEventListener("change", () => {
+    PAGE_SIZE = parseInt(pageSizeSel.value || "50", 10) || 50;
+    currentPage = 1;
+    applyFilters();
+  });
+  function setCompact(on: boolean) {
+    couponsTable.classList.toggle("adm-table--compact", on);
+    densityBtn.setAttribute("aria-pressed", String(on));
+    densityBtn.textContent = on ? "Comfortable" : "Compact";
+    try {
+      localStorage.setItem("adm.coupons.compact", on ? "1" : "0");
+    } catch {}
+  }
+  densityBtn.addEventListener("click", () => setCompact(!couponsTable.classList.contains("adm-table--compact")));
+  try {
+    if (localStorage.getItem("adm.coupons.compact") === "1") setCompact(true);
+  } catch {}
+
+  searchBox.addEventListener("input", () => { currentPage = 1; applyFilters(); });
+  catFilter.addEventListener("change", () => { currentPage = 1; applyFilters(); });
+  statusFilter.addEventListener("change", () => { currentPage = 1; applyFilters(); });
+  clearSearch?.addEventListener("click", () => clearAllFilters());
+  emptyClear?.addEventListener("click", () => clearAllFilters());
+  initFromUrl();
+  applyFilters();
+
+  document.querySelectorAll<HTMLElement>(".adm-coupon").forEach((el) => {
+    el.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(el.textContent || "");
+        el.classList.add("copied");
+        const orig = el.textContent;
+        el.textContent = "Copied ✓";
+        setTimeout(() => {
+          el.textContent = orig;
+          el.classList.remove("copied");
+        }, 1200);
+      } catch {}
+    });
+  });
+
+  // ---------- Delete dengan toast + Undo (restore via API) ----------
+  interface DeletedItem {
+    rowEl: HTMLElement;
+    origIndex: number;
+    id: string;
+    title: string;
+    deleted?: Record<string, unknown>;
+  }
+  function restoreRows(items: DeletedItem[]) {
+    [...items]
+      .sort((a, b) => a.origIndex - b.origIndex)
+      .forEach((it) => {
+        originalRows.splice(Math.min(it.origIndex, originalRows.length), 0, it.rowEl);
+        if (!rows.includes(it.rowEl)) rows.push(it.rowEl);
+        const cb = it.rowEl.querySelector<HTMLInputElement>(".adm-row-check");
+        if (cb) cb.checked = false;
+      });
+    applySortOrder();
+    applyFilters();
+  }
+  function detachRows(rowEls: HTMLElement[]): DeletedItem[] {
+    return rowEls.map((rowEl) => {
+      const item: DeletedItem = {
+        rowEl,
+        origIndex: originalRows.indexOf(rowEl),
+        id: rowEl.dataset.id || "",
+        title: rowEl.querySelector(".adm-link")?.textContent?.trim() || rowEl.dataset.id || "",
+      };
+      rowEl.remove();
+      const idx = rows.indexOf(rowEl);
+      if (idx >= 0) rows.splice(idx, 1);
+      const oidx = originalRows.indexOf(rowEl);
+      if (oidx >= 0) originalRows.splice(oidx, 1);
+      selectedIds.delete(item.id);
+      return item;
+    });
+  }
+  async function deleteRows(rowEls: HTMLElement[]) {
+    if (!rowEls.length) return;
+    const items = detachRows(rowEls);
+    applyFilters();
+    const label = items.length === 1 ? `"${items[0].title}" deleted` : `${items.length} coupons deleted`;
+    const done = Promise.allSettled(
+      items.map(async (it) => {
+        const res = await fetch(`/api/deals?id=${encodeURIComponent(it.id)}`, { method: "DELETE" });
+        const data = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string; deleted?: Record<string, unknown> };
+        if (!res.ok || !data.success) throw new Error(data.error || "Delete failed");
+        it.deleted = data.deleted ?? null as unknown as Record<string, unknown>;
+        return it;
+      })
+    );
+    // DELETE yang gagal: kembalikan barisnya segera.
+    void done.then((results) => {
+      const failed = items.filter((_, i) => results[i].status === "rejected");
+      if (failed.length) {
+        restoreRows(failed);
+        showToast({ message: failed.length === items.length ? "Delete gagal — baris dikembalikan." : `${failed.length} delete gagal — dikembalikan.`, tone: "error" });
+      }
+    });
+    showToast({
+      message: label,
+      actionLabel: "Undo",
+      duration: 6000,
+      onAction: async () => {
+        const results = await done;
+        const restorable = items.filter((it, i) => results[i].status === "fulfilled" && it.deleted);
+        const restored: DeletedItem[] = [];
+        let failedRestore = 0;
+        for (const it of restorable) {
+          try {
+            const res = await fetch("/api/deals?restore=1", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(it.deleted),
+            });
+            if (!res.ok) throw new Error("Restore failed");
+            restored.push(it);
+          } catch {
+            failedRestore++;
+          }
+        }
+        if (restored.length) restoreRows(restored);
+        if (failedRestore) {
+          showToast({ message: `${failedRestore} coupon gagal dipulihkan.`, tone: "error" });
+        } else if (restored.length) {
+          showToast({ message: restored.length === 1 ? "Coupon dipulihkan." : `${restored.length} coupons dipulihkan.` });
+        }
+      },
+    });
+  }
+  document.querySelectorAll<HTMLButtonElement>("[data-delete]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const row = btn.closest("tr") as HTMLElement | null;
+      if (row) void deleteRows([row]);
+    });
+  });
+  bulkDelete.addEventListener("click", () => {
+    void deleteRows(rows.filter((r) => selectedIds.has(r.dataset.id || "")));
+  });
+</script>

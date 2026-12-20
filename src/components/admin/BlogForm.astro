@@ -96,6 +96,13 @@ const submitLabel = isEdit ? "Save Changes" : "Publish Post";
   </div>
 </form>
 
+<style>
+  /* Save bar selalu terlihat di bawah layar saat form panjang */
+  .adm-form-foot { position: sticky; bottom: 0; z-index: 30; background: var(--adm-surface); box-shadow: 0 -10px 28px rgba(0,0,0,.35); padding: .9rem 0; }
+  /* Field yang gagal validasi */
+  .adm-input.is-invalid, .adm-select.is-invalid, .adm-textarea.is-invalid { border-color: var(--adm-danger); box-shadow: 0 0 0 3px rgba(240,113,120,.15); }
+</style>
+
 <script>
   const form = document.getElementById("blogForm") as HTMLFormElement;
   const isEdit = form.dataset.isEdit === "true";
@@ -109,6 +116,29 @@ const submitLabel = isEdit ? "Save Changes" : "Publish Post";
       statusEl.style.color = kind === "adm-ok" ? "var(--adm-ok)" : kind === "adm-err" ? "var(--adm-danger)" : "";
     }
   }
+
+  // ---------- Dirty tracking, unsaved guard, Ctrl/Cmd+S ----------
+  let isDirty = false;
+  let isSaving = false;
+  function onFormInput(e: Event) {
+    isDirty = true;
+    const target = e.target as HTMLInputElement | HTMLTextAreaElement | null;
+    if (target && target.value.trim()) target.classList.remove("is-invalid");
+  }
+  form.addEventListener("input", onFormInput);
+  form.addEventListener("change", onFormInput);
+  window.addEventListener("beforeunload", (e) => {
+    if (isDirty && !isSaving) {
+      e.preventDefault();
+      (e as unknown as { returnValue?: string }).returnValue = "";
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      if (!isSaving) form.requestSubmit();
+    }
+  });
 
   const slugSource = document.querySelector<HTMLInputElement>("[data-slug-source]");
   const slugTarget = document.querySelector<HTMLInputElement>("[data-slug-target]");
@@ -132,10 +162,15 @@ const submitLabel = isEdit ? "Save Changes" : "Publish Post";
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const title = (document.getElementById("title") as HTMLInputElement).value.trim();
-    const description = (document.getElementById("description") as HTMLTextAreaElement).value.trim();
+    const titleEl = document.getElementById("title") as HTMLInputElement;
+    const descriptionEl = document.getElementById("description") as HTMLTextAreaElement;
+    const title = titleEl.value.trim();
+    const description = descriptionEl.value.trim();
+    titleEl.classList.toggle("is-invalid", !title);
+    descriptionEl.classList.toggle("is-invalid", !description);
     if (!title || !description) {
       setStatus("Title and Description are required", "adm-err");
+      (!title ? titleEl : descriptionEl).focus();
       return;
     }
 
@@ -177,6 +212,8 @@ const submitLabel = isEdit ? "Save Changes" : "Publish Post";
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Request failed");
       setStatus("Saved ✓", "adm-ok");
+      isDirty = false;
+      isSaving = true;
       // Redirect langsung (tanpa timer) supaya tidak bisa dibatalkan reload lain.
       window.location.replace(redirectTo);
     } catch (err) {

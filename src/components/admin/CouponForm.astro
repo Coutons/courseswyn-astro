@@ -1,5 +1,6 @@
 ---
 import type { Deal } from "@/types/deal";
+import { readDeals } from "../../lib/store";
 
 interface Props {
   deal?: Deal;
@@ -27,15 +28,31 @@ const fmtDT = (iso?: string) => {
 const priceHistory = deal?.priceHistory ?? [];
 const historyRows = [...priceHistory].sort((a, b) => new Date(b.checkedAt).getTime() - new Date(a.checkedAt).getTime()).slice(0, 8);
 
+// Created/Last Updated otomatis: pakai timestamp tercatat, fallback ke data lain
+// yang tercatat supaya tidak tampil "-" (form create diisi jam live lewat JS).
+const checkedTimes = priceHistory.map((h) => h.checkedAt).filter(Boolean).sort();
+const createdDisplay = deal?.createdAt ?? deal?.updatedAt ?? checkedTimes[0];
+const updatedDisplay = deal?.updatedAt ?? deal?.createdAt ?? checkedTimes[checkedTimes.length - 1];
+
 const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
+
+// Index kupon yang sudah terpakai (untuk peringatan duplikat di form; coupon yang sedang diedit dikecualikan).
+const dupIndex: Record<string, { slug: string; title: string }[]> = {};
+try {
+  for (const d of await readDeals()) {
+    const key = (d.coupon ?? "").trim().toLowerCase();
+    if (!key || d.slug === deal?.slug) continue;
+    (dupIndex[key] ??= []).push({ slug: d.slug, title: d.title });
+  }
+} catch {}
 ---
 
 <form id="couponForm" class="adm-form" data-is-edit={String(isEdit)} data-deal-id={deal?.slug ?? ""} novalidate>
   <div class="adm-tabs">
-    <button type="button" class="adm-tab active" data-tab="basic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Basic Info</button>
-    <button type="button" class="adm-tab" data-tab="pricing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing & Stats</button>
-    <button type="button" class="adm-tab" data-tab="tracking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Coupon & Tracking</button>
-    <button type="button" class="adm-tab" data-tab="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Content</button>
+    <button type="button" class="adm-tab active" data-tab="basic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Basic Info<span class="adm-tab-dot" data-tab-dot="basic" hidden></span></button>
+    <button type="button" class="adm-tab" data-tab="pricing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing & Stats<span class="adm-tab-dot" data-tab-dot="pricing" hidden></span></button>
+    <button type="button" class="adm-tab" data-tab="tracking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Coupon & Tracking<span class="adm-tab-dot" data-tab-dot="tracking" hidden></span></button>
+    <button type="button" class="adm-tab" data-tab="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Content<span class="adm-tab-dot" data-tab-dot="content" hidden></span></button>
   </div>
 
   <!-- ======================= BASIC ======================= -->
@@ -68,7 +85,7 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
         </div>
         <div>
           <label class="adm-label" for="url">Course URL (with coupon code) *</label>
-          <textarea class="adm-textarea code adm-url-field" id="url" name="url" rows="2" required placeholder="https://trk.udemy.com/.../?couponCode=CODE" spellcheck="false">{deal?.url ?? ""}</textarea>
+          <textarea class="adm-input code adm-url-input" id="url" name="url" rows="3" required spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="https://trk.udemy.com/.../?couponCode=CODE">{deal?.url ?? ""}</textarea>
           <span class="adm-hint">URL panjang ditampilkan penuh (wrap otomatis).</span>
         </div>
         <div>
@@ -79,11 +96,28 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
         <div>
           <label class="adm-label" for="coupon">Coupon Code</label>
           <input class="adm-input code" id="coupon" name="coupon" type="text" placeholder="VOUCHER202608" value={deal?.coupon ?? ""} />
+          <span class="adm-hint" id="couponHint"></span>
         </div>
         <div>
           <label class="adm-label" for="image">Thumbnail URL</label>
           <input class="adm-input code" id="image" name="image" type="url" placeholder="https://img-c.udemycdn.com/course/480x270/..." value={deal?.image ?? ""} />
           <span class="adm-hint">Otomatis dipakai juga untuk share sosmed (OG). Isi thumbnail saja cukup.</span>
+          <div class="adm-img-preview" id="imagePreviewWrap" hidden>
+            <img id="imagePreview" alt="Thumbnail preview" />
+            <span class="adm-hint" id="imagePreviewStatus"></span>
+          </div>
+          <div class="adm-subhead" style="margin-top:1.1rem;"><span class="bar"></span>Listing Preview</div>
+          <div class="adm-listing-preview">
+            <img class="adm-thumb" id="cardThumb" alt="" hidden />
+            <div class="adm-thumb" id="cardThumbFallback" style="display:grid;place-items:center;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <div style="min-width:0;">
+              <div class="adm-link" id="cardTitle">Course title…</div>
+              <div class="adm-sub" id="cardMeta">Category</div>
+              <div style="margin-top:.2rem;"><span class="adm-price" id="cardPrice"></span> <span class="adm-chip adm-chip-ok" id="cardDiscount" hidden></span></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -145,11 +179,13 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
         </div>
         <div>
           <label class="adm-label" for="createdAt">Created At</label>
-          <input class="adm-input" id="createdAt" type="text" value={fmtDT(deal?.createdAt)} readonly disabled />
+          <input class="adm-input" id="createdAt" type="text" value={isEdit ? fmtDT(createdDisplay) : ""} readonly disabled />
+          {!isEdit && <span class="adm-hint">Otomatis — waktu saat ini, tersimpan saat coupon dibuat.</span>}
         </div>
         <div>
           <label class="adm-label" for="updatedAt">Last Updated</label>
-          <input class="adm-input" id="updatedAt" type="text" value={fmtDT(deal?.updatedAt)} readonly disabled />
+          <input class="adm-input" id="updatedAt" type="text" value={isEdit ? fmtDT(updatedDisplay) : ""} readonly disabled />
+          {!isEdit && <span class="adm-hint">Otomatis — sama dengan Created At sampai coupon pertama kali diedit.</span>}
         </div>
       </div>
 
@@ -219,7 +255,7 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
 
   <div class="adm-form-foot">
     <span id="formStatus" class="adm-form-status"></span>
-    <a class="adm-btn adm-btn-outline" href="/admin">Cancel</a>
+    <a class="adm-btn adm-btn-outline" href="/admin/coupons">Cancel</a>
     <button class="adm-btn adm-btn-primary" type="submit">{submitLabel}</button>
   </div>
 </form>
@@ -238,8 +274,26 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
   .rte-preview li { margin-bottom: 0.3em; }
   .rte-preview a { color: var(--adm-accent); }
   .rte-empty { color: var(--adm-faint); }
-  .adm-url-field { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; line-height: 1.55; resize: none; overflow: hidden; min-height: 2.6rem; }
+  /* Course URL: tampil penuh, wrap per baris (URL 130–200 char), tidak scroll horizontal */
+  .adm-url-input { resize: vertical; min-height: 4.5rem; overflow-wrap: anywhere; word-break: break-all; white-space: pre-wrap; line-height: 1.6; }
+  /* Indikator tab: aksen = tab diubah (dirty), merah = ada error */
+  .adm-tab-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--adm-accent); flex-shrink: 0; }
+  .adm-tab-dot.is-error { background: var(--adm-danger); }
+  .adm-tab-dot[hidden] { display: none; }
+  /* Save bar selalu terlihat di bawah layar saat form panjang */
+  .adm-form-foot { position: sticky; bottom: 0; z-index: 30; background: var(--adm-surface); box-shadow: 0 -10px 28px rgba(0,0,0,.35); padding: .9rem 0; }
+  /* Field yang gagal validasi */
+  .adm-input.is-invalid, .adm-select.is-invalid, .adm-textarea.is-invalid { border-color: var(--adm-danger); box-shadow: 0 0 0 3px rgba(240,113,120,.15); }
+  /* Preview thumbnail & kartu listing */
+  .adm-img-preview { display: flex; align-items: center; gap: .8rem; margin-top: .7rem; }
+  .adm-img-preview img { width: 160px; height: 90px; object-fit: cover; border-radius: .5rem; border: 1px solid var(--adm-border); background: var(--adm-surface-2); }
+  .adm-listing-preview { display: flex; align-items: center; gap: .9rem; border: 1px solid var(--adm-border); border-radius: .8rem; background: #0b0e14; padding: .8rem 1rem; margin-top: .7rem; }
+  .adm-listing-preview .adm-thumb { width: 72px; height: 48px; flex-shrink: 0; }
 </style>
+
+<script define:vars={{ dupIndex }}>
+  window.__admCouponIndex = dupIndex;
+</script>
 
 <script>
   const form = document.getElementById("couponForm") as HTMLFormElement;
@@ -264,6 +318,115 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
     btn.addEventListener("click", () => showTab(btn.dataset.tab || "basic"));
   });
 
+  // ---------- Dirty tracking, validasi per tab, unsaved guard, Ctrl/Cmd+S ----------
+  const touchedFields = new Set<string>();
+  const dirtyPanels = new Set<string>();
+  const errorPanels = new Set<string>();
+  let isDirty = false;
+  let isSaving = false;
+  let submitAttempted = false;
+
+  function panelOf(el: Element): string {
+    return (el.closest("[data-panel]") as HTMLElement | null)?.dataset.panel || "basic";
+  }
+  function fieldValue(name: string): string {
+    const el = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+    return el ? el.value.trim() : "";
+  }
+  function validateField(name: string): string {
+    const v = fieldValue(name);
+    switch (name) {
+      case "title":
+        return v ? "" : "Course title is required.";
+      case "category":
+        return v ? "" : "Category is required.";
+      case "url":
+        return !v ? "Course URL is required." : /^https?:\/\//i.test(v.replace(/\s+/g, "")) ? "" : "Course URL must start with http(s)://";
+      case "image":
+        return !v || /^https?:\/\//i.test(v) ? "" : "Thumbnail must be a valid http(s) URL.";
+      case "price": {
+        if (!v) return "Current price is required.";
+        const n = parseFloat(v);
+        return isNaN(n) || n < 0 ? "Price must be 0 or more." : "";
+      }
+      case "originalPrice": {
+        if (!v) return "";
+        const n = parseFloat(v);
+        const p = parseFloat(fieldValue("price"));
+        return isNaN(n) || n < 0 ? "Original price must be 0 or more." : !isNaN(p) && n > 0 && n < p ? "Original price is lower than current price." : "";
+      }
+      case "rating": {
+        if (!v) return "";
+        const n = parseFloat(v);
+        return isNaN(n) || n < 0 || n > 5 ? "Rating must be between 0 and 5." : "";
+      }
+      default:
+        return "";
+    }
+  }
+  const VALIDATED_FIELDS = ["title", "category", "url", "image", "price", "originalPrice", "rating"];
+  function refreshTabDots() {
+    document.querySelectorAll<HTMLElement>(".adm-tab-dot").forEach((dot) => {
+      const panel = dot.dataset.tabDot || "";
+      const hasError = errorPanels.has(panel);
+      dot.hidden = !hasError && !dirtyPanels.has(panel);
+      dot.classList.toggle("is-error", hasError);
+      dot.title = hasError ? "Ada field bermasalah di tab ini" : "Tab ini diubah";
+    });
+  }
+  function refreshValidation(changedField?: string) {
+    errorPanels.clear();
+    VALIDATED_FIELDS.forEach((name) => {
+      const shouldCheck = submitAttempted || touchedFields.has(name) || changedField === name;
+      const el = form.elements.namedItem(name) as HTMLElement | null;
+      if (!shouldCheck) {
+        el?.classList.remove("is-invalid");
+        return;
+      }
+      const err = validateField(name);
+      el?.classList.toggle("is-invalid", !!err);
+      if (err && el) errorPanels.add(panelOf(el));
+    });
+    refreshTabDots();
+  }
+  function onFormInput(e: Event) {
+    const target = e.target as (Element & { name?: string }) | null;
+    if (!target) return;
+    isDirty = true;
+    const name = target.name || (target as HTMLElement).id || "";
+    if (name) touchedFields.add(name);
+    dirtyPanels.add(panelOf(target));
+    refreshValidation(name);
+  }
+  form.addEventListener("input", onFormInput);
+  form.addEventListener("change", onFormInput);
+
+  window.addEventListener("beforeunload", (e) => {
+    if (isDirty && !isSaving) {
+      e.preventDefault();
+      (e as unknown as { returnValue?: string }).returnValue = "";
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      if (!isSaving) form.requestSubmit();
+    }
+  });
+
+  // Create: Created At & Last Updated terisi otomatis dengan waktu sekarang (live).
+  if (!isEdit) {
+    const createdEl = document.getElementById("createdAt") as HTMLInputElement | null;
+    const updatedEl = document.getElementById("updatedAt") as HTMLInputElement | null;
+    const tickClock = () => {
+      const now = new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+      if (createdEl) createdEl.value = now;
+      if (updatedEl) updatedEl.value = now;
+    };
+    tickClock();
+    window.setInterval(tickClock, 30000);
+  }
+
   const slugSource = document.querySelector<HTMLInputElement>('[data-slug-source]');
   const slugTarget = document.querySelector<HTMLInputElement>('[data-slug-target]');  if (slugSource && slugTarget) {
     slugSource.addEventListener("blur", () => {
@@ -282,6 +445,124 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
       .replace(/-+/g, "-")
       .replace(/^-|-$/g, "");
   }
+
+  // ---------- Auto-extract kupon dari URL + peringatan duplikat ----------
+  const urlInput = document.getElementById("url") as HTMLTextAreaElement;
+  const couponInput = document.getElementById("coupon") as HTMLInputElement;
+  const couponHint = document.getElementById("couponHint") as HTMLElement;
+  const couponIndex = ((window as unknown as { __admCouponIndex?: Record<string, { slug: string; title: string }[]> }).__admCouponIndex || {}) as Record<string, { slug: string; title: string }[]>;
+  function refreshCouponHint(autoFilled = false) {
+    const v = couponInput.value.trim();
+    if (!v) {
+      couponHint.textContent = "";
+      couponHint.style.color = "";
+      return;
+    }
+    const hits = couponIndex[v.toLowerCase()] || [];
+    if (hits.length) {
+      couponHint.textContent = `⚠ Coupon ini juga dipakai: ${hits.slice(0, 3).map((h) => `"${h.title}" (${h.slug})`).join(", ")}${hits.length > 3 ? ` +${hits.length - 3} lainnya` : ""}. Pastikan memang disengaja.`;
+      couponHint.style.color = "var(--adm-danger)";
+    } else if (autoFilled) {
+      couponHint.textContent = "Terisi otomatis dari Course URL ✓";
+      couponHint.style.color = "var(--adm-ok)";
+    } else {
+      couponHint.textContent = "";
+      couponHint.style.color = "";
+    }
+  }
+  function extractCouponFromUrl() {
+    const m = urlInput.value.match(/[?&]couponCode=([^&\s]+)/i);
+    if (!m) return;
+    let code = m[1];
+    try {
+      code = decodeURIComponent(code);
+    } catch {}
+    if (code && couponInput.value.trim() !== code) {
+      couponInput.value = code;
+      touchedFields.add("coupon");
+      dirtyPanels.add("basic");
+      isDirty = true;
+      refreshTabDots();
+      refreshCouponHint(true);
+    } else {
+      refreshCouponHint(false);
+    }
+  }
+  urlInput.addEventListener("input", extractCouponFromUrl);
+  urlInput.addEventListener("change", extractCouponFromUrl);
+  couponInput.addEventListener("input", () => refreshCouponHint(false));
+  refreshCouponHint(false);
+
+  // ---------- Preview thumbnail & kartu listing ----------
+  const imageInput = document.getElementById("image") as HTMLInputElement;
+  const imagePreviewWrap = document.getElementById("imagePreviewWrap") as HTMLElement;
+  const imagePreview = document.getElementById("imagePreview") as HTMLImageElement;
+  const imagePreviewStatus = document.getElementById("imagePreviewStatus") as HTMLElement;
+  const cardThumb = document.getElementById("cardThumb") as HTMLImageElement;
+  const cardThumbFallback = document.getElementById("cardThumbFallback") as HTMLElement;
+  const cardTitle = document.getElementById("cardTitle") as HTMLElement;
+  const cardMeta = document.getElementById("cardMeta") as HTMLElement;
+  const cardPrice = document.getElementById("cardPrice") as HTMLElement;
+  const cardDiscount = document.getElementById("cardDiscount") as HTMLElement;
+  let imgTimer = 0;
+  function refreshImagePreview() {
+    const url = imageInput.value.trim();
+    if (!url) {
+      imagePreviewWrap.hidden = true;
+      imagePreview.removeAttribute("src");
+      cardThumb.hidden = true;
+      cardThumb.removeAttribute("src");
+      cardThumbFallback.hidden = false;
+      imagePreviewStatus.textContent = "";
+      imagePreviewStatus.style.color = "";
+      return;
+    }
+    imagePreviewWrap.hidden = false;
+    imagePreviewStatus.textContent = "";
+    imagePreviewStatus.style.color = "";
+    cardThumbFallback.hidden = true;
+    cardThumb.hidden = false;
+    if (imagePreview.getAttribute("src") !== url) {
+      imagePreview.src = url;
+      cardThumb.src = url;
+    }
+  }
+  imagePreview.onerror = () => {
+    imagePreviewStatus.textContent = "⚠ Gambar tidak berhasil dimuat — periksa URL thumbnail.";
+    imagePreviewStatus.style.color = "var(--adm-danger)";
+    cardThumb.hidden = true;
+    cardThumbFallback.hidden = false;
+  };
+  cardThumb.onerror = () => {
+    cardThumb.hidden = true;
+    cardThumbFallback.hidden = false;
+  };
+  imageInput.addEventListener("input", () => {
+    window.clearTimeout(imgTimer);
+    imgTimer = window.setTimeout(refreshImagePreview, 300);
+  });
+  function refreshListingPreview() {
+    cardTitle.textContent = fieldValue("title") || "Course title…";
+    const cat = fieldValue("category");
+    const sub = fieldValue("subcategory");
+    cardMeta.textContent = [cat, sub].filter(Boolean).join(" · ") || "Category";
+    const p = parseFloat(fieldValue("price"));
+    const o = parseFloat(fieldValue("originalPrice"));
+    if (!isNaN(p)) {
+      cardPrice.innerHTML = `$${p.toFixed(2)}` + (!isNaN(o) && o > p ? ` <s>$${o.toFixed(2)}</s>` : "");
+      const disc = !isNaN(o) && o > p && p > 0 ? Math.round((1 - p / o) * 100) : 0;
+      cardDiscount.hidden = disc <= 0;
+      cardDiscount.textContent = disc > 0 ? `-${disc}%` : "";
+    } else {
+      cardPrice.textContent = "";
+      cardDiscount.hidden = true;
+    }
+  }
+  ["title", "category", "subcategory", "price", "originalPrice"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", refreshListingPreview);
+  });
+  refreshImagePreview();
+  refreshListingPreview();
 
   const rawBox = document.getElementById("contentRaw") as HTMLElement | null;
   const outBox = document.getElementById("content") as HTMLTextAreaElement | null;
@@ -398,16 +679,6 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
     }
   });
 
-  // Course URL: tampilkan penuh — auto-resize tinggi textarea mengikuti isi.
-  const urlField = document.getElementById("url") as HTMLTextAreaElement | null;
-  function autoSizeUrl() {
-    if (!urlField) return;
-    urlField.style.height = "auto";
-    urlField.style.height = `${urlField.scrollHeight}px`;
-  }
-  urlField?.addEventListener("input", autoSizeUrl);
-  autoSizeUrl();
-
   const NUMERIC = new Set(["price", "originalPrice", "rating", "students"]);
   const ARRAYS = new Set(["learn", "requirements"]);
 
@@ -426,8 +697,8 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
         if (!isNaN(num)) payload[key] = num;
       } else if (key === "expiresAt" && raw) {
         payload[key] = `${raw}:00+07:00`;
-      } else if (key === "url") {
-        // URL tidak boleh mengandung spasi/baris baru (textarea bisa wrap).
+      } else if ((key === "url" || key === "image") && raw) {
+        // textarea URL bisa ke-enter tanpa sengaja — URL tidak boleh berisi spasi/newline
         payload[key] = raw.replace(/\s+/g, "");
       } else if (raw) {
         payload[key] = raw;
@@ -436,6 +707,19 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
 
     if (payload.slug === (currentId ?? "")) delete payload.slug;
 
+    submitAttempted = true;
+    refreshValidation();
+    if (errorPanels.size) {
+      const firstField = VALIDATED_FIELDS.find((n) => validateField(n));
+      const firstEl = firstField ? (form.elements.namedItem(firstField) as HTMLElement | null) : null;
+      if (firstEl) {
+        showTab(panelOf(firstEl));
+        firstEl.focus();
+      }
+      setStatus("Periksa field yang ditandai merah.", "adm-err");
+      return;
+    }
+
     setStatus("Saving…", "adm-warn");
     const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
@@ -443,7 +727,7 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
     // Pengaman: kalau file data memicu reload sebelum redirect selesai,
     // AdminShell akan meneruskan ke dashboard setelah reload.
     try {
-      sessionStorage.setItem("adm.pendingRedirect", JSON.stringify({ href: "/admin", at: Date.now() }));
+      sessionStorage.setItem("adm.pendingRedirect", JSON.stringify({ href: "/admin/coupons", at: Date.now() }));
     } catch {}
 
     try {
@@ -458,8 +742,10 @@ const submitLabel = isEdit ? "Save Changes" : "Create Coupon";
         throw new Error(data.error || "Request failed");
       }
       setStatus("Saved ✓", "adm-ok");
+      isDirty = false;
+      isSaving = true;
       // Redirect langsung (tanpa timer) supaya tidak bisa dibatalkan reload lain.
-      window.location.replace("/admin");
+      window.location.replace("/admin/coupons");
     } catch (err) {
       try { sessionStorage.removeItem("adm.pendingRedirect"); } catch {}
       setStatus(`Error: ${(err as Error).message}`, "adm-err");
