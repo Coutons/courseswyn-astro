@@ -20,7 +20,7 @@ Every serious AI developer in 2026 keeps bumping into the same two names: **Lang
 
 The hard part isn't finding a course. The hard part is finding one worth your time. We've done the filtering for you — reviewing the full Udemy catalog this February 2026 and selecting 10 courses that are genuinely up-to-date, project-driven, and built for developers who want to ship real AI systems, not just understand the theory.
 
-Whether you're building your first RAG pipeline or designing production-ready multi-agent architectures, there's a course on this list for exactly where you are right now. Check our [Udemy Coupon Code](/udemy-coupon-code) page for the latest deals before you buy.
+Whether you're building your first RAG pipeline or designing production-ready multi-agent architectures, there's a course on this list for exactly where you are right now. Check our [Udemy Coupon Code](/udemy-coupon-code/) page for the latest deals before you buy.
 
 ---
 
@@ -119,7 +119,7 @@ With 156,764 students enrolled, this is the single most popular LangChain course
 
 The course builds a Documentation Helper chatbot with advanced RAG, a Code Interpreter assistant, and multiple agent implementations using ReAct, Chain of Thought, and Few-Shot prompting. The deep dive into how LangChain is structured under the hood — including manual JSON schemas vs. tool abstractions — gives you the kind of understanding that separates developers who can debug their own agents from those who can only copy tutorial code.
 
-This isn't a beginner course. It assumes Python proficiency and software engineering fundamentals. But if you meet that bar, it's the most thorough LangChain investment you can make right now. For a broader tour of the AI course landscape, browse [Topics](/topics) on CoursesWyn.
+This isn't a beginner course. It assumes Python proficiency and software engineering fundamentals. But if you meet that bar, it's the most thorough LangChain investment you can make right now. For a broader tour of the AI course landscape, browse [Topics](/topics/) on CoursesWyn.
 
 **What you'll learn:**
 - LangChain v1.0+ fundamentals and advanced patterns
@@ -250,7 +250,7 @@ Rahul Shetty Academy also brings something few other courses on this list includ
 
 If you've been frustrated by courses that lock you into a single LLM provider, this one solves that problem. Ankit Mistry's course covers an unusually wide range of models and tools: OpenAI, Gemini, DeepSeek R1, NotebookLM, Azure AI, and HuggingFace — all integrated with LangChain and OpenClaw Agents in a single curriculum.
 
-With 9,712 students and 157 lectures spread across 20.5 hours, this is one of the most content-rich courses on the list. It's a Best Seller with a 4.6 rating and strong student numbers, which reflects its real-world usefulness: developers who need to work across multiple LLM providers rather than being tied to a single API find this course's breadth genuinely valuable. Check the [Courses](/courses) page for the latest coupon pricing on this and similar GenAI courses.
+With 9,712 students and 157 lectures spread across 20.5 hours, this is one of the most content-rich courses on the list. It's a Best Seller with a 4.6 rating and strong student numbers, which reflects its real-world usefulness: developers who need to work across multiple LLM providers rather than being tied to a single API find this course's breadth genuinely valuable. Check the [Courses](/courses/) page for the latest coupon pricing on this and similar GenAI courses.
 
 **What you'll learn:**
 - OpenClaw Agents architecture and implementation
@@ -376,7 +376,7 @@ RAG (Retrieval-Augmented Generation) is the technique of connecting an LLM to an
 
 ### How much do these courses cost on Udemy?
 
-Udemy's regular sales bring most courses down to under $20. You can find the latest verified discounts for all these courses on our [Udemy Coupon Code](/udemy-coupon-code) page.
+Udemy's regular sales bring most courses down to under $20. You can find the latest verified discounts for all these courses on our [Udemy Coupon Code](/udemy-coupon-code/) page.
 
 ### Is learning LangChain worth it for my career in 2026?
 

@@ -23,7 +23,7 @@ faqs:
 ---
 
 ## Artificial Intelligence Governance Professional (AIGP) Certification Masterclass Course. is Worth it in 2026?
-*As featured on leading education and technology publications, Courseswyn reviews evaluate courses based on instructor credibility, curriculum rigor, real-world applicability, and long-term professional value. [learn more](/about)*
+*As featured on leading education and technology publications, Courseswyn reviews evaluate courses based on instructor credibility, curriculum rigor, real-world applicability, and long-term professional value. [learn more](/about/)*
 
 Artificial intelligence has quietly transitioned from experimentation into infrastructure. It now underpins credit scoring systems, hiring pipelines, medical triage tools, insurance risk models, and public-sector decision-making. With this shift comes a reality many organizations were not prepared for: AI systems do not merely automate processes — they redistribute responsibility.
 

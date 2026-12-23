@@ -76,7 +76,7 @@ const isFree = p === 0;
 const r = typeof deal.rating === "number" && isFinite(deal.rating) ? deal.rating : null;
 const title = String(deal.title || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&apos;|&#8217;/g, "'").replace(/&ndash;|&#8211;/g, " & ").replace(/\s{2,}/g, " ").trim();
 const provider = (deal.provider || "Udemy").trim();
-const dealUrl = `/coupon/${deal.slug}`;
+const dealUrl = `/coupon/${deal.slug}/`;
 const extUrl = String(deal.url || dealUrl).trim() || dealUrl;
 const isExternal = extUrl !== dealUrl;
 const studentsNum = typeof deal.students === "number" && isFinite(deal.students) && deal.students > 0 ? deal.students : 0;
@@ -128,7 +128,7 @@ const instructorCourses = typeof (deal as any).instructorCourses === "number" ? 
 const dealLang = (deal.language || "").toString().trim();
 const langFlag = LANG_FLAGS[dealLang.toLowerCase()] || "";
 const insSub = typeof instructorCourses === "number" ? `${instructorCourses} course${instructorCourses === 1 ? "" : "s"}` : (dealLang || deal.category || provider);
-const instructorHref = instructorSlug ? `/instructor/${instructorSlug}` : "";
+const instructorHref = instructorSlug ? `/instructor/${instructorSlug}/` : "";
 const instructorInitials = firstInstructor.split(/\s+/).map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
 const desc = String(deal.description || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || "Master this in-demand skill with comprehensive training from industry experts.";
 const durationLabel = deal.duration ? formatDuration(String(deal.duration)) : "—";
@@ -140,8 +140,8 @@ const catName = String(deal.category || "").trim();
 const subName = String(deal.subcategory || "").trim();
 const catSlug = catName ? slugifyCategory(catName) : "";
 const subSlug = subName ? slugifyTopic(subName) : "";
-const categoryHref = catSlug ? `/categories/${catSlug}` : "";
-const topicHref = subSlug ? `/topics/${subSlug}` : "";
+const categoryHref = catSlug ? `/categories/${catSlug}/` : "";
+const topicHref = subSlug ? `/topics/${subSlug}/` : "";
 ---
 
 <article class="cpn-card" itemscope itemtype="https://schema.org/Course">
@@ -171,7 +171,7 @@ const topicHref = subSlug ? `/topics/${subSlug}` : "";
       <div class="cpn-ins-text">
         {instructorsList.length > 1 ? (
           <span class="cpn-ins-name">{instructorsList.map((n, i) => (
-            <Fragment key={n}>{i > 0 && ", "}<a href={`/instructor/${createInstructorSlug(n)}`}>{n}</a></Fragment>
+            <Fragment key={n}>{i > 0 && ", "}<a href={`/instructor/${createInstructorSlug(n)}/`}>{n}</a></Fragment>
           ))}</span>
         ) : instructorHref ? (
           <a href={instructorHref} class="cpn-ins-name">{firstInstructor}</a>

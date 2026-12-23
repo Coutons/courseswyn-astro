@@ -190,7 +190,7 @@ export function buildCouponDetails(deal: Deal): CouponDetailRow[] {
     rows.push({
       label: "Category",
       value: deal.category,
-      href: `/categories/${deal.category.toLowerCase().replace(/&/g, " and ").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+/g, "-")}`,
+      href: `/categories/${deal.category.toLowerCase().replace(/&/g, " and ").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+/g, "-")}/`,
     });
   }
   const level = (deal.level || "").trim();

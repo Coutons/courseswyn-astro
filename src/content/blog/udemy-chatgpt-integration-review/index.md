@@ -31,7 +31,7 @@ This changes how people discover online courses. Instead of searching Google and
 
 Here's what actually works, based on the official announcement.
 
-Looking for Udemy discounts? Check today’s active promo codes here → [Udemy Coupons 2026](/udemy-coupon-code)
+Looking for Udemy discounts? Check today’s active promo codes here → [Udemy Coupons 2026](/udemy-coupon-code/)
 
 We tested the integration by searching for Python automation and AWS certification courses. Recommendations prioritized highly-rated instructors with recent updates.
 
@@ -121,7 +121,7 @@ Include these details in your ChatGPT prompts:
 
 ChatGPT uses this context to filter relevant courses from Udemy's 290,000+ catalog.
 
-Before enrolling in any course recommended by ChatGPT, check active Udemy promo codes here → [Udemy Coupon Code & Deals 2026](/udemy-coupon-code)
+Before enrolling in any course recommended by ChatGPT, check active Udemy promo codes here → [Udemy Coupon Code & Deals 2026](/udemy-coupon-code/)
 
 ---
 
@@ -166,7 +166,7 @@ Before enrolling in ChatGPT-recommended courses:
 2. Search for instructor-specific discount codes
 3. Use coupon aggregators
 
-👉 **Get active Udemy coupons:** [Udemy Coupon Code & Deals 2026](/udemy-coupon-code)
+👉 **Get active Udemy coupons:** [Udemy Coupon Code & Deals 2026](/udemy-coupon-code/)
 
 ---
 
@@ -337,7 +337,7 @@ The competition for learner attention just moved into conversational AI.
 
 ---
 
-👉 **Before enrolling, check for active Udemy discounts:** [Udemy Coupon Code & Deals 2026](/udemy-coupon-code)
+👉 **Before enrolling, check for active Udemy discounts:** [Udemy Coupon Code & Deals 2026](/udemy-coupon-code/)
 
 ---
 

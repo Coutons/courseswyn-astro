@@ -129,7 +129,7 @@ Understanding the pricing model prevents most checkout surprises:
 - **Check code entry.** If a promotion does require a code, enter it exactly as published.
 - **Check your region.** Prices and eligibility can differ by country.
 
-If a deal still will not apply, compare with current [100% OFF coupons](/udemy-coupon-code) — for many courses $0 is the better option anyway.
+If a deal still will not apply, compare with current [100% OFF coupons](/udemy-coupon-code/) — for many courses $0 is the better option anyway.
 
 ---
 
@@ -183,7 +183,7 @@ Choose based on what you need: Coursera and edX are stronger for university-back
 
 ## Is 100% OFF cheaper than the Black Friday sale?
 
-For a paid course, Black Friday is the lowest price of the year — but **$0 is still cheaper than $9.99**. CoursesWyn publishes [verified 100% OFF Udemy coupons](/udemy-coupon-code) daily. The tradeoff is speed: free coupons usually expire within 1–3 days or hit a redemption cap.
+For a paid course, Black Friday is the lowest price of the year — but **$0 is still cheaper than $9.99**. CoursesWyn publishes [verified 100% OFF Udemy coupons](/udemy-coupon-code/) daily. The tradeoff is speed: free coupons usually expire within 1–3 days or hit a redemption cap.
 
 The practical strategy:
 
@@ -219,7 +219,7 @@ No. The sale is a site promotion, not a code. The discounted price is shown on e
 There is no single sitewide price. Courses start at $9.99 in the US and prices are localized by country. Open the course page to see its sale price.
 
 ### Are 100% OFF coupons cheaper than Black Friday?
-Yes. $0 is cheaper than $9.99. CoursesWyn lists verified 100% OFF coupons every day on its [coupon page](/udemy-coupon-code).
+Yes. $0 is cheaper than $9.99. CoursesWyn lists verified 100% OFF coupons every day on its [coupon page](/udemy-coupon-code/).
 
 ### Is a Udemy certificate accredited?
 Generally no. It records course completion; it is not an accredited qualification unless the course page explicitly says so.

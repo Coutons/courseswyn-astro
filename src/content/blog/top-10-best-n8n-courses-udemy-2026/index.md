@@ -449,7 +449,7 @@ For AI agent workflows, complex automations, and high-volume execution, n8n has 
 - [Best MLOps Courses on Udemy 2026](/blog/best-udemy-mlops-courses-2026/)
 - [Top 10 Best Generative AI Courses on Udemy](/blog/top-10-best-generative-ai-courses-udemy/)
 - [Best Prompt Engineering Courses on Udemy 2026](/blog/best-prompt-engineering-courses-udemy-2026/)
-- [Browse All AI & Machine Learning Courses](/courses/category/it-software)
+- [Browse All AI & Machine Learning Courses](/courses/category/it-software/)
 
 ---
 

@@ -25,7 +25,7 @@ We reviewed the catalog in March 2026 and identified the five courses that actua
 
 > **How we evaluated these courses:** Our editorial team analyzed 20+ Udemy courses updated between late 2025 and March 2026, scoring each across five criteria: curriculum depth beyond demo-level content, real tool integration (MCP, AutoGen, n8n v2.0, Playwright AI, local LLMs), verified student ratings and enrollment volume, instructor update frequency and credibility, and project-based outcomes that translate to portfolio-ready work. Only courses that cleared the bar on all five made this list.
 
-> **Also worth reading:** If you want to go deeper into multi-agent orchestration frameworks like CrewAI and LangGraph specifically, our [Best CrewAI Courses on Udemy 2026](/blog/best-crewai-courses-udemy-2026/) roundup covers that space in full detail. Check our [Udemy Coupon Code](/udemy-coupon-code) page for the latest verified discounts before you enroll.
+> **Also worth reading:** If you want to go deeper into multi-agent orchestration frameworks like CrewAI and LangGraph specifically, our [Best CrewAI Courses on Udemy 2026](/blog/best-crewai-courses-udemy-2026/) roundup covers that space in full detail. Check our [Udemy Coupon Code](/udemy-coupon-code/) page for the latest verified discounts before you enroll.
 
 ---
 
@@ -256,7 +256,7 @@ At 14.5 hours and 86 lectures, this course hits the right balance: comprehensive
 
 **You want to build complete AI automation pipelines — including voice agents — using n8n without heavy coding** → **#5 AI Builder by Ed Donner**. The highest-rated course on this list for a reason: n8n v2.0, ElevenLabs Voice Agents, Agentic RAG, and MCP in a structured 3-week progression from Ed Donner's proven teaching model.
 
-Check [Online Courses Coupon Codes and Discounts](/courses) for the latest verified pricing on all five options above.
+Check [Online Courses Coupon Codes and Discounts](/courses/) for the latest verified pricing on all five options above.
 
 ---
 
@@ -270,7 +270,7 @@ Beyond raw salary, these skills compound quickly: AI automation knowledge transf
 
 The deeper practical reality is that most teams adopting AI automation in 2026 are moving faster than they're hiring people who understand it. QA engineers who can configure MCP-connected agents, automation developers who can build self-healing frameworks, and workflow builders who can deploy agentic n8n pipelines are all in short supply relative to demand. The courses on this list address exactly that gap.
 
-Browse [Topics](/topics) for a broader view of where AI automation skills intersect with specific roles and industries in demand right now.
+Browse [Topics](/topics/) for a broader view of where AI automation skills intersect with specific roles and industries in demand right now.
 
 ---
 
@@ -294,7 +294,7 @@ GenAI for QA (Courses #1 and #2) focuses on using AI tools and LLMs to accelerat
 
 ### Are there free coupons available for these courses?
 
-Yes — Udemy runs frequent sales and instructors regularly release coupon codes. Check our [Udemy Coupon Code](/udemy-coupon-code) page for verified, up-to-date discounts on all five courses listed here.
+Yes — Udemy runs frequent sales and instructors regularly release coupon codes. Check our [Udemy Coupon Code](/udemy-coupon-code/) page for verified, up-to-date discounts on all five courses listed here.
 
 ---
 

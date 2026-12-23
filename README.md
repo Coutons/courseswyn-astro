@@ -114,7 +114,7 @@ Browse all [74 expert reviews](https://courseswyn.com/blog) with opinionated ran
 ### AI Coding Assistants & Vibe Coding
 
 - [Best Cursor AI Courses on Udemy 2026](https://courseswyn.com/blog/best-cursor-ai-courses-udemy/)
-- [Best Windsurf AI Courses on Udemy 2026](https://courseswyn.com/blog/best-windsurf-courses-udemy-2026/)
+- [Best Devin Desktop (Windsurf) Courses on Udemy 2027](https://courseswyn.com/blog/best-windsurf-courses-udemy-2026/)
 - [Top Vibe Coding Courses on Udemy](https://courseswyn.com/blog/top-vibe-coding-courses-udemy/)
 - [Best GitHub Copilot Courses on Udemy 2026](https://courseswyn.com/blog/best-github-copilot-courses-udemy/)
 - [Best AI Web Development Courses 2026](https://courseswyn.com/blog/best-ai-web-development-courses-udemy-2026/)

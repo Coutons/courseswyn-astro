@@ -32,7 +32,7 @@ Whether you're a solo content creator trying to build a brand, a small business 
 
 This roundup focuses specifically on courses that teach **Canva's AI features**, not just the general design interface. There's a big difference between knowing how to use Canva and knowing how to leverage its AI tools to dramatically cut your content production time.
 
-Looking for Best Design Courses on Udemy? Check out our [Best Design Udemy Courses - Free Design Courses with Certificate • 2026](/topics/best-udemy-courses/design).
+Looking for Best Design Courses on Udemy? Check out our [Best Design Udemy Courses - Free Design Courses with Certificate • 2026](/topics/best-udemy-courses/design/).
 
 ---
 
@@ -58,7 +58,7 @@ Here's the honest truth: most Canva courses on YouTube are decent for the basics
 - **Brand consistency at scale** — how to use Canva AI to produce large content volumes without losing your visual identity
 - **Social media optimization** — creating platform-specific content efficiently
 
-If a course only shows you how to resize a design or pick fonts, that's a Canva basics course — not a Canva AI course. The ones below are the real deal with [udemy coupon codes](/udemy-coupon-code).
+If a course only shows you how to resize a design or pick fonts, that's a Canva basics course — not a Canva AI course. The ones below are the real deal with [udemy coupon codes](/udemy-coupon-code/).
 
 ---
 

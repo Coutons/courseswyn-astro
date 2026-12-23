@@ -1751,7 +1751,7 @@ Your future self will thank you.
 
 *Last updated: February 5, 2026 | Next review: March 2026*
 
-*Have questions about course selection? Drop a comment below or join our [Discord community](/discord) for personalized guidance.*
+*Have questions about course selection? Drop a comment below or join our [Discord community](/discord/) for personalized guidance.*
 
 ---
 

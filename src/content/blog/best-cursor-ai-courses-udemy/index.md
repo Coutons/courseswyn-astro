@@ -27,7 +27,7 @@ We reviewed 20+ Cursor AI courses on Udemy and pulled out the **7 best** — the
 
 > **Also worth reading:** Before diving into Cursor-specific courses, understanding the AI coding landscape helps you choose the right tool for the right job. Our breakdown of [Cursor AI vs GitHub Copilot vs Windsurf](#cursor-ai-vs-the-competition-why-cursor-leads-in-2026) covers where Cursor wins — and where it doesn't.
 
-> 👉 **Save before you enroll:** Udemy courses go on sale frequently — sometimes down to $10. Check our [Udemy Coupon Codes](/udemy-coupon-code) page to make sure you're getting the best price on any course below.
+> 👉 **Save before you enroll:** Udemy courses go on sale frequently — sometimes down to $10. Check our [Udemy Coupon Codes](/udemy-coupon-code/) page to make sure you're getting the best price on any course below.
 
 ---
 
@@ -340,7 +340,7 @@ This course doesn't teach you how to use Cursor's features — it assumes you kn
 
 **You need Cursor in a real engineering workflow with Git, testing, and CI/CD** → **#7 Cursor: Complete Dev Workflow by Valentin Despa**. 1.5 focused hours that cover what most Cursor courses skip: the engineering practices that make AI-generated code production-ready.
 
-Check our [Udemy Coupon Code](/udemy-coupon-code) page for the latest verified discounts on all seven courses above.
+Check our [Udemy Coupon Code](/udemy-coupon-code/) page for the latest verified discounts on all seven courses above.
 
 > **Building your AI skills further?** If you want to go deeper beyond Cursor, see our guides to the [best CrewAI and AutoGen courses on Udemy](/blog/best-crewai-courses-udemy-2026/) and the [best AI coding platforms compared for 2026](/blog/udemy-vs-coursera-vs-pluralsight/).
 
@@ -370,7 +370,7 @@ Vibe coding — building software by describing intent in natural language and l
 
 ### Are there free coupons for these Cursor AI courses?
 
-Yes — Udemy runs frequent sales and instructors regularly release coupon codes. Check our [Udemy Coupon Code](/udemy-coupon-code) page for verified, up-to-date discounts on all seven courses listed here.
+Yes — Udemy runs frequent sales and instructors regularly release coupon codes. Check our [Udemy Coupon Code](/udemy-coupon-code/) page for verified, up-to-date discounts on all seven courses listed here.
 
 ### Is Cursor AI better than GitHub Copilot?
 

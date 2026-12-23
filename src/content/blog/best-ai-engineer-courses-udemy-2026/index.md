@@ -23,7 +23,7 @@ The demand is real, and Udemy has noticed. The AI Engineer course catalog has ex
 
 We reviewed the catalog and pulled out the **5 best AI Engineer courses on Udemy in 2026** — the ones that go to production depth, cover the full stack, and leave you with real projects you can show. Whether you're a developer making the transition into AI engineering or an ML practitioner who wants to sharpen your deployment and agentic skills, there's a course here for you.
 
-> **Also worth reading:** If your primary goal is multi-agent systems specifically, our [Best CrewAI Courses on Udemy 2026](/blog/best-crewai-courses-udemy-2026/) guide covers that in depth. For the full LangChain and LangGraph stack, see our [Top 10 LangChain & LangGraph Courses on Udemy 2026](/blog/best-langchain-langgraph-courses-udemy-2026-rag-agents-production/). For one structured route through the whole stack, see [The Complete AI Curriculum 2027](/blog/the-complete-ai-curriculum/). Check our [Udemy Coupon Code](/udemy-coupon-code) page for the latest verified discounts before you enroll.
+> **Also worth reading:** If your primary goal is multi-agent systems specifically, our [Best CrewAI Courses on Udemy 2026](/blog/best-crewai-courses-udemy-2026/) guide covers that in depth. For the full LangChain and LangGraph stack, see our [Top 10 LangChain & LangGraph Courses on Udemy 2026](/blog/best-langchain-langgraph-courses-udemy-2026-rag-agents-production/). For one structured route through the whole stack, see [The Complete AI Curriculum 2027](/blog/the-complete-ai-curriculum/). Check our [Udemy Coupon Code](/udemy-coupon-code/) page for the latest verified discounts before you enroll.
 
 ---
 
@@ -266,7 +266,7 @@ At 20.5 hours and 85 lectures, this is the tightest course on this list. The foc
 
 **You want focused, high-quality production GenAI coverage without committing to a 30+ hour program** → **#5 Generative AI Engineer Mastery by TechLynk**. 20.5 hours, Highest Rated badge, and the tightest production GenAI curriculum on this list.
 
-Check our [Udemy Coupon Code](/udemy-coupon-code) page for the latest verified discounts on all five courses above.
+Check our [Udemy Coupon Code](/udemy-coupon-code/) page for the latest verified discounts on all five courses above.
 
 > **Going deeper on the AI stack?** For agentic AI specifically, our [Best CrewAI & AutoGen Courses on Udemy 2026](/blog/best-crewai-courses-udemy-2026/) covers multi-agent orchestration in full. For AI-assisted development, see our [Best AI Web Development Courses on Udemy 2026](/blog/best-ai-web-development-courses-udemy-2026/). For production deployment, our [8 Best MLOps Courses on Udemy 2026](/blog/best-udemy-mlops-courses-2026/) covers the deployment layer in depth. For cloud AI, see our [Best AWS AI Courses on Udemy 2026](/blog/best-aws-ai-courses-udemy-2026/). For running models locally, see our [Best Ollama & Local AI Courses 2026](/blog/best-ollama-local-ai-udemy-2026/).
 
@@ -300,7 +300,7 @@ MCP (Model Context Protocol) is the emerging standard for connecting AI agents t
 
 ### Are there coupon codes available for these AI Engineer courses?
 
-Yes — Udemy runs frequent sales and instructors regularly release coupon codes that bring courses down to $10–15. Check our [Udemy Coupon Code](/udemy-coupon-code) page for verified, up-to-date discounts on all five courses listed here.
+Yes — Udemy runs frequent sales and instructors regularly release coupon codes that bring courses down to $10–15. Check our [Udemy Coupon Code](/udemy-coupon-code/) page for verified, up-to-date discounts on all five courses listed here.
 
 ---
 

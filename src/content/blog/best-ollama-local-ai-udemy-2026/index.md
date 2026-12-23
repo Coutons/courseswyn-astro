@@ -92,7 +92,7 @@ This isn't a list padded with every Udemy course that mentions "Ollama" in the t
 
 Five courses passed these filters. Here they are, with the depth each one deserves.
 
-If a course only shows you how to resize a design or pick fonts, that's a Canva basics course — not a Canva AI course. The ones below are the real deal with [udemy coupon codes](/udemy-coupon-code).
+If a course only shows you how to resize a design or pick fonts, that's a Canva basics course — not a Canva AI course. The ones below are the real deal with [udemy coupon codes](/udemy-coupon-code/).
 
 ---
 

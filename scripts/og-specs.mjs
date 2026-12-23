@@ -157,10 +157,10 @@ export const POST_SPECS = {
     kicker: 'ANTHROPIC \u00b7 MCP \u00b7 2026',
   },
   'best-windsurf-courses-udemy-2026': {
-    keyword: 'WINDSURF',
-    lines: ['Windsurf Courses', 'on Udemy'],
+    keyword: 'DEVIN',
+    lines: ['Devin Desktop', 'Courses on Udemy'],
     category: 'AI CODING',
-    kicker: 'VIBE CODING \u00b7 CASCADE AI',
+    kicker: 'FORMERLY WINDSURF · 2027',
   },
   'top-vibe-coding-courses-udemy': {
     keyword: 'VIBE',

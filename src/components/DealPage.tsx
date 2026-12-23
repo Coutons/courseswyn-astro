@@ -232,7 +232,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
     ? "suitable for learners at every level"
     : `suitable for ${levelLabel.toLowerCase()} learners`;
   const courseArticle = /^[aeiou]/i.test(worthCat) ? "an" : "a";
-  const instructorHref = instructorsList.length ? `/instructor/${createInstructorSlug(instructorsList[0])}` : null;
+  const instructorHref = instructorsList.length ? `/instructor/${createInstructorSlug(instructorsList[0])}/` : null;
 
   // Inline CTA: keyword-rich anchor ("{title} coupon code") + price/scarcity line.
   // Judul ditampilkan utuh (tanpa elipsis) — teks potong terlihat aneh dan
@@ -288,8 +288,8 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
   const shownRelated = related.slice(0, 6);
   const compareTopic = deal.subcategory || deal.category || "online courses";
   const compareHubHref = deal.subcategory
-    ? `/topics/${slugifyTopic(deal.subcategory)}`
-    : `/categories/${slugifyCategory(deal.category || "online-course")}`;
+    ? `/topics/${slugifyTopic(deal.subcategory)}/`
+    : `/categories/${slugifyCategory(deal.category || "online-course")}/`;
   const updatedLong = fmtDate(deal.updatedAt);
   const reportHref = `/contact?issue=${encodeURIComponent(reportReason)}&coupon=${encodeURIComponent(deal.slug)}&detail=${encodeURIComponent(reportDetail)}`;
 
@@ -301,10 +301,10 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
         <nav aria-label="Breadcrumb" className="clx-crumb">
           <p>
             <a href="/">Home</a><span> &gt; </span>
-            <a href="/udemy-coupon-code">Coupons</a>
-            {deal.category ? <><span> &gt; </span><a href={`/categories/${slugifyCategory(deal.category)}`}>{deal.category}</a></> : null}
+            <a href="/udemy-coupon-code/">Coupons</a>
+            {deal.category ? <><span> &gt; </span><a href={`/categories/${slugifyCategory(deal.category)}/`}>{deal.category}</a></> : null}
             {deal.subcategory && deal.subcategory !== deal.category
-              ? <><span> &gt; </span><a href={`/topics/${slugifyTopic(deal.subcategory)}`}>{deal.subcategory}</a></>
+              ? <><span> &gt; </span><a href={`/topics/${slugifyTopic(deal.subcategory)}/`}>{deal.subcategory}</a></>
               : null}
             <span> &gt; </span><span aria-current="page">{deal.title}</span>
           </p>
@@ -356,7 +356,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 Taught by ⋮<b> {instructorsList.map((name, i) => (
                   <span key={name}>
                     {i > 0 && <>, </>}
-                    <a href={`/instructor/${createInstructorSlug(name)}`}>{name}</a>
+                    <a href={`/instructor/${createInstructorSlug(name)}/`}>{name}</a>
                   </span>
                 ))}</b>{" "}
                 <button className="clx-qmark" onClick={() => setQnOpen(true)} aria-label="Quick note" title="Quick Note">
@@ -370,7 +370,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 <span className="clx-pill">Total Enrolments : <b>{deal.students.toLocaleString()}</b></span>
               )}
               {deal.category && (
-                <span className="clx-pill clx-pill-link"><a href={`/categories/${slugifyCategory(deal.category)}`} rel="tag">{deal.category}</a></span>
+                <span className="clx-pill clx-pill-link"><a href={`/categories/${slugifyCategory(deal.category)}/`} rel="tag">{deal.category}</a></span>
               )}
             </div>
 
@@ -441,8 +441,8 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
               <div className="clx-sidetopics">
                 <div className="clx-sidetopics-title">Explore related topics</div>
                 <div className="clx-sidepills">
-                  {deal.category && (<a className="clx-sidepill" href={`/categories/${slugifyCategory(deal.category)}`}>{deal.category}</a>)}
-                  {deal.subcategory && deal.subcategory !== deal.category && (<a className="clx-sidepill" href={`/topics/${slugifyTopic(deal.subcategory)}`}>{deal.subcategory}</a>)}
+                  {deal.category && (<a className="clx-sidepill" href={`/categories/${slugifyCategory(deal.category)}/`}>{deal.category}</a>)}
+                  {deal.subcategory && deal.subcategory !== deal.category && (<a className="clx-sidepill" href={`/topics/${slugifyTopic(deal.subcategory)}/`}>{deal.subcategory}</a>)}
                 </div>
               </div>
               <p>
@@ -508,9 +508,9 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 <p>
                   Best suited to {beginnerFriendly ? "beginners and career switchers" : `learners with some footing in ${worthCat}`}
                   {reqHighlights.length > 0 ? ` — prerequisites as listed by the instructor: ${reqHighlights.join("; ")}` : " — no prerequisites are listed"}. Browse more coupons while you are here:{" "}
-                  {deal.category ? <a href={`/categories/${slugifyCategory(deal.category)}`}>{deal.category} coupons</a> : null}
-                  {topicName && topicName !== deal.category ? <> · <a href={`/topics/${slugifyTopic(topicName)}`}>{topicName} courses</a></> : null}
-                  {" · "}<a href="/udemy-coupons-today">today&apos;s free Udemy coupons</a>.
+                  {deal.category ? <a href={`/categories/${slugifyCategory(deal.category)}/`}>{deal.category} coupons</a> : null}
+                  {topicName && topicName !== deal.category ? <> · <a href={`/topics/${slugifyTopic(topicName)}/`}>{topicName} courses</a></> : null}
+                  {" · "}<a href="/udemy-coupons-today/">today&apos;s free Udemy coupons</a>.
                 </p>
               </div>
               <dl className="clx-tk-grid clx-ov-table">
@@ -661,10 +661,10 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 The Personal Plan is a subscription: access while you pay. A coupon gives you this one course for life. We compare the cost and the catches so you can choose.
               </p>
               <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-                <a href="/blog/udemy-personal-plan-review-2026" style={{ padding: "0.7rem 1.4rem", borderRadius: "8px", background: "var(--brand)", color: "#080b12", fontWeight: 800, fontSize: "0.85rem", textDecoration: "none" }}>
+                <a href="/blog/udemy-personal-plan-review-2026/" style={{ padding: "0.7rem 1.4rem", borderRadius: "8px", background: "var(--brand)", color: "#080b12", fontWeight: 800, fontSize: "0.85rem", textDecoration: "none" }}>
                   Read the full review →
                 </a>
-                <a href="/faq" style={{ padding: "0.7rem 1.4rem", borderRadius: "8px", border: "1px solid var(--brand)", color: "var(--brand)", fontWeight: 800, fontSize: "0.85rem", textDecoration: "none" }}>
+                <a href="/faq/" style={{ padding: "0.7rem 1.4rem", borderRadius: "8px", border: "1px solid var(--brand)", color: "var(--brand)", fontWeight: 800, fontSize: "0.85rem", textDecoration: "none" }}>
                   Personal Plan FAQs
                 </a>
               </div>
@@ -688,7 +688,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                             <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--text)" }}>{name}</div>
                             <div style={{ fontSize: "0.8rem", color: "var(--muted)" }}>{deal.provider || "Udemy"} instructor · {deal.category || "Online courses"}</div>
                           </div>
-                          <a href={`/instructor/${createInstructorSlug(name)}`} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", padding: "0.4rem 0.9rem", background: "rgba(169,199,255,0.1)", border: "1px solid rgba(169,199,255,0.25)", borderRadius: "8px", fontSize: "0.8rem", color: "var(--brand)", textDecoration: "none", fontWeight: 700 }}>
+                          <a href={`/instructor/${createInstructorSlug(name)}/`} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", padding: "0.4rem 0.9rem", background: "rgba(169,199,255,0.1)", border: "1px solid rgba(169,199,255,0.25)", borderRadius: "8px", fontSize: "0.8rem", color: "var(--brand)", textDecoration: "none", fontWeight: 700 }}>
                             Full profile ↗
                           </a>
                         </div>
@@ -796,7 +796,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 </span>
               </a>
               <p className="clx-steps-foot">
-                Prefer screenshots? Follow our full <a href="/how-to-redeem-coupon">how to redeem a Udemy coupon</a> guide. Curious how each code gets confirmed? Read <a href="/how-we-test-and-verify-udemy-coupons">how we test and verify Udemy coupons</a>.
+                Prefer screenshots? Follow our full <a href="/how-to-redeem-coupon/">how to redeem a Udemy coupon</a> guide. Curious how each code gets confirmed? Read <a href="/how-we-test-and-verify-udemy-coupons/">how we test and verify Udemy coupons</a>.
               </p>
             </section>
 
@@ -863,12 +863,12 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 const rd = ro > rp && rp >= 0 ? Math.round(100 - (rp / ro) * 100) : 0;
                 return (
                   <article key={r.slug} className="clx-card" data-card itemScope itemType="https://schema.org/Course">
-                    <a href={`/coupon/${r.slug}`} className="clx-card-media" tabIndex={-1} aria-hidden="true">
+                    <a href={`/coupon/${r.slug}/`} className="clx-card-media" tabIndex={-1} aria-hidden="true">
                       {r.image && (<img src={r.image} alt="" width="400" height={225} loading="lazy" decoding="async" />)}
                       <span className="clx-card-flag">{rd > 0 ? `${rd}% OFF` : "FREE"}</span>
                     </a>
                     <div className="clx-card-provider"><ProviderLogo name={r.provider} height={24} /></div>
-                    <h3 className="clx-card-title"><a href={`/coupon/${r.slug}`}>{r.title}</a></h3>
+                    <h3 className="clx-card-title"><a href={`/coupon/${r.slug}/`}>{r.title}</a></h3>
                     <p className="clx-card-cert">★ {typeof r.rating === "number" ? `${r.rating.toFixed(1)} rated` : "Certificate"} · {formatMoney(rp)}</p>
                     <p className="clx-card-meta">{r.subcategory || r.category || "Course"}</p>
                   </article>
@@ -883,7 +883,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
               <div style={{ flex: 1, minWidth: "220px" }}>
                 <h2 id="author-heading" style={{ margin: "0 0 0.25rem", fontSize: "1rem", fontWeight: 800, color: "var(--text)" }}>Written and checked by Andrew Derek</h2>
                 <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--muted)", lineHeight: 1.6 }}>
-                  Andrew is the lead course analyst and editor at CoursesWyn. He verifies each coupon by hand, cross-checks certification facts against official sources, and keeps this page&apos;s verdict tied to the syllabus rather than the commission. <a href="/author/andrew-derek" style={{ color: "var(--brand)", textDecoration: "none", fontWeight: 700 }}>Read his full profile →</a>
+                  Andrew is the lead course analyst and editor at CoursesWyn. He verifies each coupon by hand, cross-checks certification facts against official sources, and keeps this page&apos;s verdict tied to the syllabus rather than the commission. <a href="/author/andrew-derek/" style={{ color: "var(--brand)", textDecoration: "none", fontWeight: 700 }}>Read his full profile →</a>
                 </p>
               </div>
             </section>
@@ -904,7 +904,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
           </>
         )}
 
-        <p className="clx-affiliate">We may earn a commission when you purchase through our links. <a href="/affiliate-disclosure">Learn more</a></p>
+        <p className="clx-affiliate">We may earn a commission when you purchase through our links. <a href="/affiliate-disclosure/">Learn more</a></p>
       </div>
 
       {/* Sticky mobile claim */}
@@ -936,7 +936,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 <p>Some links are affiliate links. This never influences which coupons we feature or how we rank them.</p>
               </div>
               <div className="clx-footer">
-                <a href="/udemy-coupons-guide" className="clx-link" target="_blank" rel="noopener noreferrer">
+                <a href="/udemy-coupons-guide/" className="clx-link" target="_blank" rel="noopener noreferrer">
                   How Site Works
                   <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="#A9C7FF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 1H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7M8 1h3m0 0v3m0-3L5 7" /></svg>
                 </a>

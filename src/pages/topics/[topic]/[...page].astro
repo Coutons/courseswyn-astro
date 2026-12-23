@@ -154,7 +154,7 @@ const siteUrl = "https://courseswyn.com";
 const topicBaseUrl = `${siteUrl}/topics/${topicSlug}/`;
 const currentUrl = currentPage === 1 ? topicBaseUrl : `${topicBaseUrl}${currentPage}/`;
 // URL paginasi: halaman 1 = /topics/[slug], halaman N = /topics/[slug]/N
-const pageHref = (n: number) => (n <= 1 ? `/topics/${topicSlug}` : `/topics/${topicSlug}/${n}`);
+const pageHref = (n: number) => (n <= 1 ? `/topics/${topicSlug}/` : `/topics/${topicSlug}/${n}/`);
 
 const pageKeywords = [
   `${topicName.toLowerCase()} courses`,
@@ -175,6 +175,18 @@ const faqs = [
   { q: `Are these ${topicName} coupon codes legitimate?`, a: `Absolutely! All coupons are verified and sourced directly from Udemy or authorized instructors. We test every coupon before listing — these are official promotional codes, not hacks or exploits.` },
   { q: `What skill level are these ${topicName} courses for?`, a: `We curate ${topicName} courses for all levels — complete beginners, intermediate learners, and advanced professionals. Each course listing shows the skill level so you can find the perfect match.` }
 ];
+
+// Hub voucher terkait: topik sertifikasi diarahkan ke halaman voucher exam
+// yang intent-nya cocok (voucher dibeli terpisah dari kupon kursus).
+const voucherHub = (() => {
+  const s = String(topicSlug || '').toLowerCase();
+  if (s.includes('comptia') || s.includes('security-plus') || s.includes('network-plus')) return { href: '/udemy-comptia-exam-vouchers/', label: 'CompTIA exam vouchers' };
+  if (s.includes('aws') || s.includes('amazon')) return { href: '/udemy-aws-exam-vouchers/', label: 'AWS exam vouchers' };
+  if (s.includes('microsoft') || s.includes('azure')) return { href: '/udemy-microsoft-exam-vouchers/', label: 'Microsoft exam vouchers' };
+  if (s.includes('linux')) return { href: '/udemy-linux-exam-vouchers/', label: 'Linux Foundation exam vouchers' };
+  if (s.includes('certificat')) return { href: '/udemy-certification-vouchers/', label: 'all certification exam vouchers' };
+  return null;
+})();
 ---
 
 <Layout
@@ -209,7 +221,7 @@ const faqs = [
           "@type": "BreadcrumbList",
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl },
-            { "@type": "ListItem", "position": 2, "name": "Topics", "item": `${siteUrl}/topics` },
+            { "@type": "ListItem", "position": 2, "name": "Topics", "item": `${siteUrl}/topics/` },
             { "@type": "ListItem", "position": 3, "name": topicName, "item": topicBaseUrl }
           ]
         },
@@ -223,11 +235,11 @@ const faqs = [
         "itemListElement": topicDeals.slice(0, 20).map((deal: any, i: number) => ({
           "@type": "ListItem",
           "position": i + 1,
-          "url": `${siteUrl}/coupon/${deal.slug}`,
+          "url": `${siteUrl}/coupon/${deal.slug}/`,
           "item": {
             "@type": "Course",
             "name": deal.title,
-            "url": `${siteUrl}/coupon/${deal.slug}`,
+            "url": `${siteUrl}/coupon/${deal.slug}/`,
             "image": deal.image,
             "provider": { "@type": "Organization", "name": "Udemy" },
             "offers": {
@@ -258,9 +270,13 @@ const faqs = [
         <p class="tp-sub">Ranked by student rating and coupon availability — {topicDeals.length} courses, up to {avgDiscount}% off, {freeCourses} free. Every code tested against Udemy before listing.</p>
         <div class="cc-toolbar" style="margin-top:1.25rem;">
           <a class="cc-hero-btn" href="#deals">View all {topicDeals.length} courses</a>
-          <a class="cc-hero-btn ghost" href="/topics">Browse all topics</a>
-          <a class="cc-hero-btn ghost" href="/udemy-coupons-today">Today's new deals</a>
+          <a class="cc-hero-btn ghost" href="/topics/">Browse all topics</a>
+          <a class="cc-hero-btn ghost" href="/udemy-coupons-today/">Today's new deals</a>
+          {currentPage === 1 && voucherHub && <a class="cc-hero-btn ghost" href={voucherHub.href}>{voucherHub.label}</a>}
         </div>
+        {currentPage === 1 && voucherHub && (
+          <p class="tp-sub" style="margin-top:0.75rem;">Preparing for the {topicName} certification exam itself? Course coupons don't cover exam fees — see our <a href={voucherHub.href}>discounted {voucherHub.label}</a> (separate purchase).</p>
+        )}
       </header>
 
       <section class="cc-section cc-chips-section" aria-label="Related searches">
@@ -270,7 +286,7 @@ const faqs = [
         </div>
         <nav class="cc-chip-nav" aria-label="Related searches">
           {relatedSearches.map((s) => (
-            <a href={`/search?q=${encodeURIComponent(s)}`} class="cc-chip">
+            <a href={`/search/?q=${encodeURIComponent(s)}`} class="cc-chip">
               <span class="cc-chip-arrow">→</span>
               <span class="cc-chip-name">{s}</span>
             </a>
@@ -289,13 +305,13 @@ const faqs = [
             <div class="cc-grid">
               {currentItems.map((deal, idx) => <CouponGrid deal={deal} eager={idx < 6} priority={idx < 3} />)}
             </div>
-            <div class="cc-deal-more"><span class="cc-deal-count">Showing {startIndex + 1}-{startIndex + currentItems.length} of {topicDeals.length} courses</span><a href="/udemy-coupons-today">See today's new coupons →</a></div>
+            <div class="cc-deal-more"><span class="cc-deal-count">Showing {startIndex + 1}-{startIndex + currentItems.length} of {topicDeals.length} courses</span><a href="/udemy-coupons-today/">See today's new coupons →</a></div>
           </div>
         ) : (
           <div class="cc-empty">
             <h3>No courses found in {topicName}</h3>
             <p>We couldn't find any courses in this topic right now. Try browsing our other topics or check back later for fresh deals.</p>
-            <a href="/udemy-coupon-code" class="cc-hero-btn">Browse All Courses →</a>
+            <a href="/udemy-coupon-code/" class="cc-hero-btn">Browse All Courses →</a>
           </div>
         )}
 
@@ -357,7 +373,7 @@ const faqs = [
           </div>
           <nav class="rel-grid" aria-label="Related topics">
             {otherTopics.map((t) => (
-              <a href={`/topics/${t.slug}`} class="rel-card" title={`Best ${t.name} Courses on Udemy for ${currentYear}`}>
+              <a href={`/topics/${t.slug}/`} class="rel-card" title={`Best ${t.name} Courses on Udemy for ${currentYear}`}>
                 <span class="rel-name">{t.name}</span>
                 <span class="rel-meta">{t.count} courses · verified coupons</span>
                 <span class="rel-go">Explore courses →</span>
@@ -386,7 +402,7 @@ const faqs = [
       <section class="cc-cta">
         <p class="cc-cta-eyebrow">More topics to explore</p>
         <p class="cc-cta-text">Discover courses in other categories — all with verified coupon codes.</p>
-        <a class="cc-hero-btn" href="/topics">Browse All Topics →</a>
+        <a class="cc-hero-btn" href="/topics/">Browse All Topics →</a>
       </section>
 
     </div>
