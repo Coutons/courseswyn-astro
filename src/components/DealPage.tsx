@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Deal } from "@/types/deal";
 import { slugifyCategory, slugifyTopic } from "@/lib/utils";
 import { parseInstructors, createInstructorSlug } from "@/lib/instructors";
-import { buildCouponFAQs, formatDuration, formatMoney, isDealExpired } from "@/lib/dealStats";
+import { buildCouponFAQs, formatDuration, formatMoney, isDealExpired, joinSentenceList, stripTrailingPunctuation } from "@/lib/dealStats";
 import { buildCouponDetails, buildKeyTakeaways, buildHowToSteps, hasCertificate } from "@/lib/couponSections";
 import { renderMarkdownToHtml } from "@/lib/markdown";
 
@@ -16,6 +16,8 @@ interface Props {
   couponMask?: string;
   /** Kode coupon asli — dipakai tombol Copy. Tampilan tetap tersembunyi (couponMask). */
   couponCode?: string;
+  /** Canonical URL halaman ini — dipakai link share X/Facebook agar ikut membawa URL halaman. */
+  pageUrl?: string;
 }
 
 function timeAgo(iso?: string): string {
@@ -111,7 +113,7 @@ function CheckList({ items }: { items: string[] }) {
   );
 }
 
-export default function DealPage({ deal, relatedDeals = [], instructorImages = {}, couponMask, couponCode = "" }: Props) {
+export default function DealPage({ deal, relatedDeals = [], instructorImages = {}, couponMask, couponCode = "", pageUrl }: Props) {
   const instructorsList = useMemo(() => parseInstructors(deal.instructor), [deal.instructor]);
 
   const bodyContent = deal.content || deal.description || "";
@@ -132,6 +134,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
   const [qnOpen, setQnOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [currentUrl, setCurrentUrl] = useState("");
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("Coupon expired");
   const [reportDetail, setReportDetail] = useState("");
@@ -143,6 +146,11 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
   useEffect(() => {
     if (markdownRef.current && htmlContent) markdownRef.current.innerHTML = htmlContent;
   }, [htmlContent]);
+
+  // Share targets use the URL the visitor is actually on (see resolvedShareUrl below).
+  useEffect(() => {
+    setCurrentUrl(window.location.href.split("#")[0]);
+  }, []);
 
   useEffect(() => {
     if (!deal.expiresAt) return;
@@ -193,6 +201,12 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
 
   const learnPoints = (deal.learn || []).map((s) => s.replace(/\r/g, "").trim()).filter(Boolean);
   const reqPoints = (deal.requirements || []).map((s) => s.replace(/\r/g, "").trim()).filter(Boolean);
+  // Source items usually end with "." (sometimes ".;" / ".."): normalize to exactly one
+  // terminal period for checklist display so punctuation never doubles.
+  const asSentences = (items: string[]) =>
+    items.map((s) => stripTrailingPunctuation(s)).filter(Boolean).map((s) => `${s}.`);
+  const learnListItems = asSentences(learnPoints);
+  const reqListItems = asSentences(reqPoints);
   const levelLabel = (deal.level || "").trim() || "All levels";
 
   // ── "Is this coupon worth it?" verdict (coursespeak-style, fully dynamic) ──
@@ -254,9 +268,13 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
     ...(learnPoints.length ? [{ id: "learn-heading", label: "What You'll Learn" }] : []),
     ...(reqPoints.length ? [{ id: "requirements-heading", label: "Requirements" }] : []),
     { id: "about-heading", label: "About This Course" },
+    ...(typeof deal.rating === "number" ? [{ id: "ratings-heading", label: "Rating & Reviews" }] : []),
+    { id: "personal-plan-heading", label: "Personal Plan" },
+    ...(instructorsList.length ? [{ id: "instructor-heading", label: "Instructor" }] : []),
     ...(relatedDeals.length ? [{ id: "comparison-heading", label: "Course Comparison" }] : []),
     { id: "how-to-redeem-heading", label: "How to Redeem" },
     ...(faqs.length ? [{ id: "faq-heading", label: "FAQs" }] : []),
+    { id: "author-heading", label: "About the Author" },
   ];
 
   // Salin kode ASLI, bukan versi yang disamarkan — kalau tidak, coupon yang
@@ -292,6 +310,13 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
     : `/categories/${slugifyCategory(deal.category || "online-course")}/`;
   const updatedLong = fmtDate(deal.updatedAt);
   const reportHref = `/contact?issue=${encodeURIComponent(reportReason)}&coupon=${encodeURIComponent(deal.slug)}&detail=${encodeURIComponent(reportDetail)}`;
+
+  // Share targets must carry the page URL. Prefer the URL the visitor is actually on:
+  // the hardcoded canonical can 404 for deals that exist locally but are not deployed
+  // yet. Canonical is the SSR/no-JS fallback.
+  const shareUrl = pageUrl || `https://courseswyn.com/coupon/${deal.slug}/`;
+  const resolvedShareUrl = currentUrl || shareUrl;
+  const shareText = `${deal.title} — ${deal.provider || "Udemy"} coupon`;
 
   return (
     <div className="clx">
@@ -458,12 +483,28 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
             {/* ── Jump links ── */}
             {tocLinks.length > 2 && (
               <nav className="clx-toc" aria-label="On this page">
-                <span className="clx-toc-label">On this page</span>
-                <ul>
-                  {tocLinks.map((t) => (
-                    <li key={t.id}><a href={`#${t.id}`}>{t.label}</a></li>
+                <div className="clx-toc-head">
+                  <span className="clx-toc-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+                  </span>
+                  <span className="clx-toc-headtext">
+                    <span className="clx-toc-title">On this page</span>
+                    <span className="clx-toc-sub">· {tocLinks.length} sections</span>
+                  </span>
+                </div>
+                <p className="clx-toc-desc">
+                  Jump directly to any section of this {deal.title} coupon guide — verified {deal.provider || "Udemy"} price and validity, key takeaways, what you&apos;ll learn, requirements, ratings, instructor profile, redemption steps and FAQs.
+                </p>
+                <ol className="clx-toc-list">
+                  {tocLinks.map((t, i) => (
+                    <li key={t.id}>
+                      <a href={`#${t.id}`}>
+                        <span className="clx-toc-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="clx-toc-linklabel">{t.label}</span>
+                      </a>
+                    </li>
                   ))}
-                </ul>
+                </ol>
               </nav>
             )}
 
@@ -507,7 +548,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 ) : null}
                 <p>
                   Best suited to {beginnerFriendly ? "beginners and career switchers" : `learners with some footing in ${worthCat}`}
-                  {reqHighlights.length > 0 ? ` — prerequisites as listed by the instructor: ${reqHighlights.join("; ")}` : " — no prerequisites are listed"}. Browse more coupons while you are here:{" "}
+                  {reqHighlights.length > 0 ? ` — prerequisites as listed by the instructor: ${joinSentenceList(reqHighlights)}` : " — no prerequisites are listed"}. Browse more coupons while you are here:{" "}
                   {deal.category ? <a href={`/categories/${slugifyCategory(deal.category)}/`}>{deal.category} coupons</a> : null}
                   {topicName && topicName !== deal.category ? <> · <a href={`/topics/${slugifyTopic(topicName)}/`}>{topicName} courses</a></> : null}
                   {" · "}<a href="/udemy-coupons-today/">today&apos;s free Udemy coupons</a>.
@@ -570,9 +611,9 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                     <p>
                       {reqHighlights.length > 0 ? (
                         beginnerFriendly ? (
-                          <>Getting started is easy: {reqHighlights.join("; ")}. That keeps it realistic even when {worthCat} is new to you.</>
+                          <>Getting started is easy: {joinSentenceList(reqHighlights)}. That keeps it realistic even when {worthCat} is new to you.</>
                         ) : (
-                          <>Check the prerequisites before you commit: {reqHighlights.join("; ")}. Best suited to learners who already have footing in {worthCat}.</>
+                          <>Check the prerequisites before you commit: {joinSentenceList(reqHighlights)}. Best suited to learners who already have footing in {worthCat}.</>
                         )
                       ) : (
                         <>No prerequisites are listed, so it stays approachable even when {worthCat} is new to you.</>
@@ -612,7 +653,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
               <>
                 <h2 id="learn-heading">What You&apos;ll Learn</h2>
                 <p className="clx-sec-intro">Practical skills and outcomes you&apos;ll gain from {deal.title} — taken from the official {deal.provider || "Udemy"} syllabus{deal.category ? ` for ${deal.category} learners` : ""}.</p>
-                <CheckList items={learnPoints.map((point) => (point.endsWith(".") ? point : point + "."))} />
+                <CheckList items={learnListItems} />
               </>
             )}
 
@@ -620,7 +661,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
               <>
                 <h2 id="requirements-heading">Requirements</h2>
                 <p className="clx-sec-intro">What you need before enrolling in {deal.title} — prerequisites as listed by the instructor on {deal.provider || "Udemy"}.</p>
-                <CheckList items={reqPoints} />
+                <CheckList items={reqListItems} />
               </>
             )}
 
@@ -802,8 +843,24 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
 
             <div className="clx-share">
               <span>Share:</span>
-              <a href={`https://x.com/intent/tweet?text=${encodeURIComponent(deal.title)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X">𝕏</a>
-              <a href={`https://www.facebook.com/sharer/sharer.php`} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">f</a>
+              <a href={`https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(resolvedShareUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X">𝕏</a>
+              <a
+                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(resolvedShareUrl)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on Facebook"
+                onClick={(e) => {
+                  // sharer.php is Meta's legacy endpoint: it errors whenever Facebook's
+                  // scraper cannot fetch the target (localhost, not-yet-deployed pages)
+                  // and is broken on iOS Safari. Where the native share sheet exists,
+                  // use it instead — no scrape, works in every context. Desktop/no-share
+                  // browsers fall through to the sharer.php href above.
+                  if (typeof navigator !== "undefined" && "share" in navigator) {
+                    e.preventDefault();
+                    navigator.share({ title: deal.title, text: shareText, url: resolvedShareUrl }).catch(() => {});
+                  }
+                }}
+              >f</a>
               <button onClick={copyLink}>{linkCopied ? "✓ Copied" : "Copy link"}</button>
             </div>
 
@@ -840,6 +897,28 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 </div>
               </>
             )}
+            {/* ── About the Author ── */}
+            <section aria-labelledby="author-heading" className="clx-author">
+              <h2 id="author-heading">About the Author</h2>
+              <div className="clx-author-card">
+                <div className="clx-author-avatar">
+                  <img src="/images/author.jpg" alt="Andrew Derek" width={72} height={72} loading="lazy" />
+                </div>
+                <div className="clx-author-body">
+                  <div className="clx-author-name">Andrew Derek</div>
+                  <div className="clx-author-role">Lead Course Analyst</div>
+                  <p className="clx-author-bio">
+                    Andrew is the lead course analyst and editor at CoursesWyn. He verifies each coupon by hand, cross-checks certification facts against official sources, and keeps this page&apos;s verdict tied to the syllabus rather than the commission.
+                  </p>
+                  <div className="clx-author-links">
+                    <a href="/author/andrew-derek/" className="clx-author-link clx-author-link-primary">Full profile →</a>
+                    <a href="/how-we-test-and-verify-udemy-coupons/" className="clx-author-link">How we verify</a>
+                    <a href="/udemy-coupons-today/" className="clx-author-link">Daily coupons →</a>
+                  </div>
+                </div>
+              </div>
+            </section>
+
           </div>
         </div>
 
@@ -876,33 +955,21 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
               })}
               </div>
             </div>
-
-            {/* ── About the author (E-E-A-T) ── */}
-            <section aria-labelledby="author-heading" style={{ display: "flex", gap: "1rem", alignItems: "flex-start", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.1rem 1.25rem", marginBottom: "2rem", flexWrap: "wrap" }}>
-              <img src="/images/author.jpg" alt="Andrew Derek" width={64} height={64} loading="lazy" style={{ width: "64px", height: "64px", borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
-              <div style={{ flex: 1, minWidth: "220px" }}>
-                <h2 id="author-heading" style={{ margin: "0 0 0.25rem", fontSize: "1rem", fontWeight: 800, color: "var(--text)" }}>Written and checked by Andrew Derek</h2>
-                <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--muted)", lineHeight: 1.6 }}>
-                  Andrew is the lead course analyst and editor at CoursesWyn. He verifies each coupon by hand, cross-checks certification facts against official sources, and keeps this page&apos;s verdict tied to the syllabus rather than the commission. <a href="/author/andrew-derek/" style={{ color: "var(--brand)", textDecoration: "none", fontWeight: 700 }}>Read his full profile →</a>
-                </p>
-              </div>
-            </section>
-
-            {/* ── RSS / follow banner ── */}
-            <div className="clx-banner">
-              <div className="clx-banner-left">
-                <span className="clx-banner-label"><span className="clx-banner-dot" />Free · RSS</span>
-                <h3 className="clx-banner-heading">Enjoyed this? Get more<br /><em>worth reading.</em></h3>
-                <p className="clx-banner-sub">New coupons &amp; course deals — straight to your feed reader. No inbox, no spam.</p>
-              </div>
-              <div className="clx-banner-right">
-                <a className="clx-nl-submit clx-rss-btn" href="/rss.xml">Subscribe via RSS →</a>
-                <p className="clx-nl-trust">Or follow us on <a href="https://x.com/CoursesWyn" target="_blank" rel="noopener noreferrer">X</a> · <a href="https://www.facebook.com/CoursesWyn" target="_blank" rel="noopener noreferrer">Facebook</a> · <a href="https://medium.com/@coursewyn" target="_blank" rel="noopener noreferrer">Medium</a></p>
-              </div>
-            </div>
-
           </>
         )}
+
+        {/* ── RSS / follow banner ── */}
+        <div className="clx-banner">
+          <div className="clx-banner-left">
+            <span className="clx-banner-label"><span className="clx-banner-dot" />Free · RSS</span>
+            <h3 className="clx-banner-heading">Enjoyed this? Get more<br /><em>worth reading.</em></h3>
+            <p className="clx-banner-sub">New coupons &amp; course deals — straight to your feed reader. No inbox, no spam.</p>
+          </div>
+          <div className="clx-banner-right">
+            <a className="clx-nl-submit clx-rss-btn" href="/rss.xml">Subscribe via RSS →</a>
+            <p className="clx-nl-trust">Or follow us on <a href="https://x.com/CoursesWyn" target="_blank" rel="noopener noreferrer">X</a> · <a href="https://www.facebook.com/CoursesWyn" target="_blank" rel="noopener noreferrer">Facebook</a> · <a href="https://medium.com/@coursewyn" target="_blank" rel="noopener noreferrer">Medium</a></p>
+          </div>
+        </div>
 
         <p className="clx-affiliate">We may earn a commission when you purchase through our links. <a href="/affiliate-disclosure/">Learn more</a></p>
       </div>

@@ -47,6 +47,21 @@ export function formatStudents(n?: number): string {
   return Math.round(n).toLocaleString("en-US");
 }
 
+/**
+ * Strip trailing sentence punctuation (and whitespace) from a list item.
+ * Source data (learn points, requirements) usually ends with ".", so joining
+ * those items with "; " and then adding a final "." produced ".;" mid-sentence
+ * and ".." at the end. Normalize before joining / re-terminating.
+ */
+export function stripTrailingPunctuation(s: string): string {
+  return s.trim().replace(/[\s.;]+$/, "");
+}
+
+/** Join list items into one sentence fragment: "one; two; three" (no trailing punctuation). */
+export function joinSentenceList(items: readonly string[]): string {
+  return items.map(stripTrailingPunctuation).filter(Boolean).join("; ");
+}
+
 export function formatDuration(duration?: string): string {
   const raw = String(duration || "").trim();
   if (!raw) return "On-demand video";
@@ -176,7 +191,7 @@ export function buildCouponFAQs(deal: Deal): Faq[] {
   if (learn.length > 0) {
     generated.push({
       q: `What will I learn in "${courseTitle}"?`,
-      a: `The published syllabus lists outcomes including: ${learn.slice(0, 5).join("; ")}. See the full curriculum on the ${provider} course page for the complete breakdown.`,
+      a: `The published syllabus lists outcomes including: ${joinSentenceList(learn.slice(0, 5))}. See the full curriculum on the ${provider} course page for the complete breakdown.`,
     });
   }
 
@@ -184,7 +199,7 @@ export function buildCouponFAQs(deal: Deal): Faq[] {
   if (reqs.length > 0) {
     generated.push({
       q: `Do I need any prior knowledge to take this course?`,
-      a: `The instructor lists these prerequisites: ${reqs.slice(0, 3).join("; ")}.`,
+      a: `The instructor lists these prerequisites: ${joinSentenceList(reqs.slice(0, 3))}.`,
     });
   }
 
