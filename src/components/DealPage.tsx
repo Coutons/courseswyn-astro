@@ -3,8 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Deal } from "@/types/deal";
 import { slugifyCategory, slugifyTopic } from "@/lib/utils";
 import { parseInstructors, createInstructorSlug } from "@/lib/instructors";
-import { buildCouponFAQs, formatDuration, formatMoney, isDealExpired, joinSentenceList, stripTrailingPunctuation } from "@/lib/dealStats";
-import { buildCouponDetails, buildKeyTakeaways, buildHowToSteps, hasCertificate } from "@/lib/couponSections";
+import { buildCouponFAQs, dealTopicNames, formatDuration, formatMoney, isDealExpired, joinSentenceList, stripTrailingPunctuation } from "@/lib/dealStats";
+import { buildCouponDetails, buildKeyTakeaways, buildHowToSteps, couponLinkCarriesCode, hasCertificate } from "@/lib/couponSections";
 import { renderMarkdownToHtml } from "@/lib/markdown";
 
 interface Props {
@@ -208,6 +208,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
   const learnListItems = asSentences(learnPoints);
   const reqListItems = asSentences(reqPoints);
   const levelLabel = (deal.level || "").trim() || "All levels";
+  const levelDescriptor = /^all\s*levels?$/i.test(levelLabel) ? "all-levels" : `${levelLabel.toLowerCase()}-level`;
 
   // ── "Is this coupon worth it?" verdict (coursespeak-style, fully dynamic) ──
   const worthCat = (deal.category || "course").trim();
@@ -216,8 +217,17 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
   const durHours = durMatch ? parseFloat(durMatch[1]) + (durMatch[2] ? parseFloat(durMatch[2]) / 60 : 0) : 0;
   const perHour = durHours > 0 && price > 0 ? price / durHours : 0;
   const learnHighlights = learnPoints.slice(0, 3);
-  const reqHighlights = reqPoints.filter((r) => !/^(none|n\/?a|-|nothing)\.?$/i.test(r)).slice(0, 2);
-  const beginnerFriendly = /beginner|all levels/i.test(levelLabel) && reqHighlights.length === 0;
+  const isNoPrereqItem = (r: string) => {
+    const t = r.trim();
+    return /^(none|n\/?a|-|nothing)\.?$/i.test(t)
+      || /^no\s+(requirements?|prerequisites?)\b/i.test(t)
+      || /^no\b[^.!?]{0,140}\b(required|needed|necessary)\b/i.test(t)
+      || /^no\s+es\s+necesario\b/i.test(t)
+      || /^no\s+se\s+(necesitan|requieren|necesita|requiere)\b/i.test(t);
+  };
+  const reqHighlights = reqPoints.filter((r) => !isNoPrereqItem(r)).slice(0, 2);
+  const hasNoPrereqNote = reqPoints.some(isNoPrereqItem);
+  const beginnerFriendly = /beginner|all levels/i.test(levelLabel) && (reqHighlights.length === 0 || hasNoPrereqNote);
   const updatedShort = (() => { try { return new Date(deal.updatedAt || deal.createdAt || Date.now()).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); } catch { return "recently"; } })();
   const urgencyText = countdown
     ? countdown.days > 0
@@ -247,6 +257,44 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
     : `suitable for ${levelLabel.toLowerCase()} learners`;
   const courseArticle = /^[aeiou]/i.test(worthCat) ? "an" : "a";
   const instructorHref = instructorsList.length ? `/instructor/${createInstructorSlug(instructorsList[0])}/` : null;
+  const providerName = deal.provider || "Udemy";
+  // Only surface the "key topics" sentence / extra topic pills when the catalog
+  // actually provides Udemy tags (dealTopicNames falls back to the subcategory).
+  const hasRealTags = Array.isArray(deal.tags) && deal.tags.length > 0;
+  // Topic tags from the catalog give each page natural long-tail keywords
+  // (e.g. Typescript, React, Node.js) without repeating the category alone.
+  const topicTags = Array.from(new Set(dealTopicNames(deal).map((t) => t.trim()).filter(Boolean)))
+    .filter((t) => t.toLowerCase() !== worthCat.toLowerCase())
+    .slice(0, 4);
+  // Secondary Udemy tags for the sidebar: keep the subcategory as the primary
+  // topic (breadcrumb/canonical taxonomy) and add up to 4 extra tags, so a deal
+  // shows at most 5 topics like Udemy — without duplicating category/subcategory
+  // links or the same topic slug twice.
+  const excludedTopicNames = new Set([worthCat, topicName].map((s) => s.trim().toLowerCase()).filter(Boolean));
+  const seenTopicSlugs = new Set<string>();
+  const extraTopics = (hasRealTags ? dealTopicNames(deal) : [])
+    .map((t) => t.trim())
+    .filter((t) => {
+      if (!t || excludedTopicNames.has(t.toLowerCase())) return false;
+      const slug = slugifyTopic(t);
+      if (!slug || seenTopicSlugs.has(slug)) return false;
+      seenTopicSlugs.add(slug);
+      return true;
+    })
+    .slice(0, 4);
+  const primaryTopic = (topicName || topicTags[0] || worthCat).trim();
+  const topicPhrase = topicTags.length ? topicTags.join(", ") : primaryTopic;
+  const couponStatus = dealExpired
+    ? `expired on record${expiresLong ? ` (ended ${expiresLong})` : ""}`
+    : expiresLong
+      ? `valid through ${expiresLong}`
+      : "no fixed end date recorded";
+  const worthTiming = urgencyText
+    || (dealExpired
+      ? `Our record shows this coupon's end date (${expiresLong || "recently"}) has already passed, so the checkout price may be back at ${originalText}.`
+      : expiresLong
+        ? `Our record shows this coupon valid through ${expiresLong}, but ${providerName} coupon codes can be retired early or run out of redemptions.`
+        : `No fixed end date is recorded for this coupon, and ${providerName} coupon codes can be retired at any time.`);
 
   // Inline CTA: keyword-rich anchor ("{title} coupon code") + price/scarcity line.
   // Judul ditampilkan utuh (tanpa elipsis) — teks potong terlihat aneh dan
@@ -468,6 +516,9 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 <div className="clx-sidepills">
                   {deal.category && (<a className="clx-sidepill" href={`/categories/${slugifyCategory(deal.category)}/`}>{deal.category}</a>)}
                   {deal.subcategory && deal.subcategory !== deal.category && (<a className="clx-sidepill" href={`/topics/${slugifyTopic(deal.subcategory)}/`}>{deal.subcategory}</a>)}
+                  {extraTopics.map((topic) => (
+                    <a key={topic} className="clx-sidepill clx-sidepill-tag" href={`/topics/${slugifyTopic(topic)}/`}>{topic}</a>
+                  ))}
                 </div>
               </div>
               <p>
@@ -510,48 +561,72 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
 
             {/* ── Coupon Overview: keyword-rich summary + details table ── */}
             <section aria-labelledby="coupon-overview-heading">
-              <h2 id="coupon-overview-heading">Coupon Overview</h2>
+              <h2 id="coupon-overview-heading">Coupon Overview: Verified {providerName} Coupon Code &amp; Price</h2>
               <p className="clx-sec-intro">
-                The short version of this deal — what the coupon covers, what it costs, and when our team last checked it.
+                Verified {providerName} coupon code for <strong>{deal.title}</strong> — current {providerName} coupon price, discount, validity and course details, last checked by our team on {updatedLong}.
               </p>
               <div className="clx-ov">
                 <p>
-                  This page tracks a verified <strong>{deal.provider || "Udemy"}</strong> coupon for <strong>{deal.title}</strong>
-                  {instructorsList.length > 0 ? (
-                    <> — {courseArticle} {worthCat} course from{" "}
-                      {instructorHref ? <a href={instructorHref}>{instructorsList.join(", ")}</a> : instructorsList.join(", ")}{", "}{audiencePhrase}.</>
+                  <strong>Quick answer:</strong>{" "}
+                  {price === 0 ? (
+                    <>this verified {providerName} coupon makes <strong>{deal.title}</strong> <strong>free</strong> (100% off the {originalText} list price) as of {updatedLong}.</>
+                  ) : discountPct > 0 ? (
+                    <>this verified {providerName} coupon code drops the price of <strong>{deal.title}</strong> from <strong>{originalText}</strong> to <strong>{priceText}</strong> — {discountPct}% off, a saving of {formatMoney(savings)} — last checked on {updatedLong}.</>
                   ) : (
-                    <> — {courseArticle} {worthCat} course{", "}{audiencePhrase}.</>
-                  )} Enrolling through this page takes the price from <strong>{originalText}</strong> down to <strong>{priceText}</strong>
-                  {discountPct > 0 ? <> — that&apos;s {discountPct}% off, or {formatMoney(savings)} saved</> : null}.
+                    <>this page tracks the current {providerName} coupon price for <strong>{deal.title}</strong> at <strong>{priceText}</strong>, last checked on {updatedLong}.</>
+                  )}{" "}
+                  Coupon status: {couponStatus}.
                 </p>
                 <p>
-                  What you get is the same as any full-price seat: lifetime access to the on-demand lessons{deal.duration ? <> ({deal.duration})</> : null}, every future update the instructor publishes, and a certificate of completion once you finish.{" "}
+                  <strong>{deal.title}</strong> is {courseArticle} {worthCat} course
+                  {deal.subcategory && deal.subcategory !== deal.category ? <> in <strong>{deal.subcategory}</strong></> : null}{" "}
+                  on {providerName}
+                  {instructorsList.length > 0 ? (
+                    <> taught by{" "}
+                      {instructorHref ? <a href={instructorHref}>{instructorsList.join(", ")}</a> : instructorsList.join(", ")}
+                    </>
+                  ) : null}
+                  , {audiencePhrase}.
                   {typeof deal.students === "number" ? (
-                    <>It has already been taken by <strong>{deal.students.toLocaleString()} learners</strong>{typeof deal.rating === "number" ? <> and holds a <strong>{deal.rating.toFixed(1)}-star</strong> average on {deal.provider || "Udemy"}</> : ""}, and the lessons are delivered in {deal.language || "English"}.</>
+                    <> It has already been taken by <strong>{deal.students.toLocaleString()} learners</strong>{typeof deal.rating === "number" ? <> and holds a <strong>{deal.rating.toFixed(1)}-star</strong> average on {providerName}</> : ""}, with lessons delivered in {deal.language || "English"}.</>
                   ) : (
-                    <>The course is self-paced and delivered in {deal.language || "English"}, so you can work through it around your own schedule.</>
+                    <> The course is self-paced and delivered in {deal.language || "English"}, so you can work through it around your own schedule.</>
                   )}
+                  {hasRealTags && topicTags.length > 0 ? (
+                    <> Key topics listed for this {providerName} course include <strong>{topicPhrase}</strong>.</>
+                  ) : null}
+                </p>
+                <p>
+                  What you get with this {providerName} coupon code is the same as any full-price seat: lifetime access to the self-paced on-demand lessons{deal.duration ? <> (<strong>{deal.duration}</strong>)</> : null}, every future update the instructor publishes{hasCertificate(deal) ? ", and a certificate of completion once you finish" : ""}.{" "}
+                  {price > 0
+                    ? <>Paid enrollments are also covered by {providerName}&apos;s 30-day refund policy, subject to its terms. </>
+                    : <>Because the coupon brings the price to $0.00, there is no payment at risk. </>}
+                  If {providerName} shows {originalText} instead of {price === 0 ? "$0.00" : priceText}, the coupon is no longer active — the checkout price is always the source of truth.
                 </p>
                 <p>
                   The listing was last verified by hand on <strong>{updatedLong}</strong>
                   {expiresLong ? (
                     <> and is recorded valid through <strong>{expiresLong}</strong> — claim it before then, or while redemptions last.</>
                   ) : (
-                    <> with no fixed end date recorded. {deal.provider || "Udemy"} coupons are still retired without notice, so the checkout price is the final source of truth.</>
-                  )}
+                    <> with no fixed end date recorded. {providerName} coupons are still retired without notice, so the checkout price is the final source of truth.</>
+                  )}{" "}
+                  Looking for a fresher code? Browse <a href="/udemy-coupons-today/">today&apos;s free Udemy coupons</a> or read{" "}
+                  <a href="/how-we-test-and-verify-udemy-coupons/">how we test and verify Udemy coupons</a>.
                 </p>
                 {dealExpired ? (
                   <p className="clx-ov-alert">
-                    <strong>Heads up:</strong> the recorded end date for this coupon ({expiresLong || "recently"}) has already passed, so {deal.provider || "Udemy"} may show the standard {originalText} price at checkout. We keep this page live because the course details, syllabus and redemption steps below stay useful — and a fresh coupon often gets recorded here later.
+                    <strong>Heads up:</strong> the recorded end date for this coupon ({expiresLong || "recently"}) has already passed, so {providerName} may show the standard {originalText} price at checkout. We keep this page live because the course details, syllabus and redemption steps below stay useful — and a fresh coupon often gets recorded here later.
                   </p>
                 ) : null}
                 <p>
                   Best suited to {beginnerFriendly ? "beginners and career switchers" : `learners with some footing in ${worthCat}`}
-                  {reqHighlights.length > 0 ? ` — prerequisites as listed by the instructor: ${joinSentenceList(reqHighlights)}` : " — no prerequisites are listed"}. Browse more coupons while you are here:{" "}
-                  {deal.category ? <a href={`/categories/${slugifyCategory(deal.category)}/`}>{deal.category} coupons</a> : null}
-                  {topicName && topicName !== deal.category ? <> · <a href={`/topics/${slugifyTopic(topicName)}/`}>{topicName} courses</a></> : null}
-                  {" · "}<a href="/udemy-coupons-today/">today&apos;s free Udemy coupons</a>.
+                  {beginnerFriendly
+                    ? " — no prerequisites are listed, so it is approachable for beginners"
+                    : reqHighlights.length > 0
+                      ? ` — prerequisites as listed by the instructor: ${joinSentenceList(reqHighlights)}`
+                      : " — no prerequisites are listed"}. Browse more {providerName} deals while you are here:{" "}
+                  {deal.category ? <a href={`/categories/${slugifyCategory(deal.category)}/`}>{deal.category} coupon codes</a> : null}
+                  {topicName && topicName !== deal.category ? <> · <a href={`/topics/${slugifyTopic(topicName)}/`}>{topicName} courses</a></> : null}.
                 </p>
               </div>
               <dl className="clx-tk-grid clx-ov-table">
@@ -587,46 +662,68 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
               <h2 id="worth-it-heading">Is the {deal.title} Coupon Worth It?</h2>
               <div className="clx-worth-box">
                 <div className="clx-worth-meta">
-                  <span>Expert review by <strong>Andrew Derek</strong>, Lead Course Analyst at CoursesWyn</span>
+                  <span>Expert {providerName} course review by <strong>Andrew Derek</strong>, Lead Course Analyst at CoursesWyn</span>
                   <span>Updated {updatedShort}</span>
                 </div>
                 <div className="clx-worth-body">
                   <p>
-                    Our verdict: <strong>worth it</strong> — as long as the <strong>{worthCat} skills</strong> on the syllabus match what you actually want to learn. The <strong>regular price</strong> for <em>{deal.title}</em> on {deal.provider || "Udemy"} is <strong>{formatMoney(originalPrice)}</strong>. With the <u>coupon code on this page</u>, that falls to {price === 0 ? (<><strong>free</strong> — $0.00 out of pocket</>) : (<><strong>{formatMoney(price)}</strong> — a saving of <strong>{formatMoney(savings)}</strong>, or <strong>{discountPct}% off</strong> the standard rate</>)}
-                    {price > 0 && durHours > 0 && <> Spread across <strong>{durStr} of on-demand video</strong>, that works out to roughly <strong>{formatMoney(perHour)} per hour</strong> of content — cheaper than a single chapter of most printed {worthCat} textbooks.</>}
+                    <strong>Verdict: yes — the {deal.title} {providerName} coupon is worth it for the right learner.</strong>{" "}
+                    The <strong>regular price</strong> for <em>{deal.title}</em> on {providerName} is <strong>{formatMoney(originalPrice)}</strong>. With the verified {providerName} <u>coupon code on this page</u>, the price falls to{" "}
+                    {price === 0 ? (
+                      <><strong>free</strong> — $0.00 out of pocket (100% off)</>
+                    ) : (
+                      <><strong>{formatMoney(price)}</strong> — a saving of <strong>{formatMoney(savings)}</strong>, or <strong>{discountPct}% off</strong> the standard rate</>
+                    )}
+                    {price > 0 && durHours > 0 && <> (about <strong>{formatMoney(perHour)} per hour</strong> across {durStr} of on-demand video)</>}.
+                    {" "}It is a smart buy if you want practical <strong>{primaryTopic}</strong> skills without paying full price{dealExpired ? <>, though our recorded end date ({expiresLong || "recently"}) has passed — confirm the discounted price at checkout first</> : null}.
                   </p>
-                  {learnHighlights.length > 0 && (
+                  <h3 className="clx-worth-sub">What makes this {providerName} course worth it?</h3>
+                  <p>
+                    A cheap price means nothing if the material is thin — here the {providerName} syllabus is organized around usable outcomes.{" "}
+                    {instructorsList.length > 0 ? <>{instructorsList.join(" and ")} {instructorsList.length > 1 ? "walk" : "walks"} you through </> : "The course walks you through "}
+                    {learnHighlights.length > 0 ? (
+                      <>
+                        {learnHighlights.map((item, i, arr) => {
+                          const text = item.charAt(0).toLowerCase() + item.slice(1).replace(/\.+$/, "");
+                          return i === arr.length - 1 ? `and ${text}` : text;
+                        }).join(", ")}
+                        {" — skills meant to be used, not just watched."}
+                      </>
+                    ) : (
+                      <>the core {worthCat} skills covered on the syllabus — practical material you can apply rather than just watch.</>
+                    )}{" "}
+                    {typeof deal.students === "number" ? (
+                      <>It has already been taken by <strong>{deal.students.toLocaleString()} students</strong>{typeof deal.rating === "number" ? <> and holds a <strong>{deal.rating.toFixed(1)}-star</strong> average on {providerName}</> : ""}, which suggests the content holds up once learners actually apply it.</>
+                    ) : null}
+                  </p>
+                  <h3 className="clx-worth-sub">Who should enroll — and who should skip</h3>
+                  <p>
+                    {beginnerFriendly
+                      ? <>This <strong>{levelDescriptor}</strong> {worthCat} course has no prerequisites listed, so it suits beginners, career switchers and anyone who wants a structured introduction to {primaryTopic}.</>
+                      : reqHighlights.length > 0
+                        ? <>This <strong>{levelDescriptor}</strong> {worthCat} course suits learners who already have some footing in {worthCat}. Check the instructor&apos;s prerequisites first: {joinSentenceList(reqHighlights)}.</>
+                        : <>This <strong>{levelDescriptor}</strong> {worthCat} course suits learners who want a structured path into {primaryTopic}; compare the syllabus below to confirm it matches your current level.</>}{" "}
+                    If you already work with {topicTags.length > 1 ? `${topicTags[0]} and ${topicTags[1]}` : primaryTopic} daily and need advanced topics, compare the full syllabus below before claiming — the coupon lowers the price, but your study time is the real investment.
+                  </p>
+                  {(deal.duration || deal.language) && (
                     <p>
-                      A cheap price means nothing if the material is thin — here the syllabus is organized around usable outcomes.{" "}
-                      {instructorsList.length > 0 ? `${instructorsList.join(" and ")} ${instructorsList.length > 1 ? "walk" : "walks"} you through ` : "The course walks you through "}
-                      {learnHighlights.map((item, i, arr) => {
-                        const text = item.charAt(0).toLowerCase() + item.slice(1).replace(/\.+$/, "");
-                        return i === arr.length - 1 ? `and ${text}` : text;
-                      }).join(", ")}
-                      {" — skills meant to be used, not just watched."}
-                      {typeof deal.students === "number" ? ` It has already been taken by ${deal.students.toLocaleString()} students${typeof deal.rating === "number" ? ` and holds a ${deal.rating.toFixed(1)}-star average from verified reviews` : ""}, which suggests the content holds up once learners actually apply it.` : ""}
+                      Plan for roughly {deal.duration || "the published"} of on-demand video{deal.language ? <> in {deal.language}</> : null}, self-paced with lifetime access{hasCertificate(deal) ? " and a certificate of completion" : ""} when you finish.{" "}
+                      {price > 0
+                        ? <>Paid seats are covered by {providerName}&apos;s 30-day refund policy, so you can start the first sections with limited risk.</>
+                        : <>Because the coupon brings the seat to $0.00, there is no payment at risk.</>}
                     </p>
                   )}
-                  {(reqHighlights.length > 0 || deal.duration || deal.language) && (
-                    <p>
-                      {reqHighlights.length > 0 ? (
-                        beginnerFriendly ? (
-                          <>Getting started is easy: {joinSentenceList(reqHighlights)}. That keeps it realistic even when {worthCat} is new to you.</>
-                        ) : (
-                          <>Check the prerequisites before you commit: {joinSentenceList(reqHighlights)}. Best suited to learners who already have footing in {worthCat}.</>
-                        )
-                      ) : (
-                        <>No prerequisites are listed, so it stays approachable even when {worthCat} is new to you.</>
-                      )}
-                      {deal.duration && <> Plan for roughly {typeof deal.duration === "string" ? deal.duration : deal.duration} of on-demand video at your own pace.</>}
-                      {deal.language && <> Lessons are delivered in {deal.language}.</>}
-                    </p>
-                  )}
-                  {urgencyText && (
-                    <p>
-                      One timing note: this coupon will not stay live forever. {urgencyText} {deal.provider || "Udemy"} instructors can change or retire a code at any time, so if the math works for you, claim it sooner rather than later.
-                    </p>
-                  )}
+                  <p>
+                    <strong>Coupon timing:</strong> {worthTiming}{" "}
+                    {urgencyText
+                      ? <>{providerName} instructors can change or retire a coupon code at any time, so if the math works for you, claim this {deal.title} coupon while the price is {priceText}. </>
+                      : <>If the math works for you, claim this {deal.title} coupon while the price is {priceText}. </>}{" "}
+                    {related.length > 0 ? (
+                      <>You can also compare <a href="#comparison-heading">similar {compareTopic} courses below</a>.</>
+                    ) : (
+                      <>You can also browse <a href={compareHubHref}>more {compareTopic.toLowerCase()} coupon deals</a>.</>
+                    )}
+                  </p>
                   <div className="clx-worth-grid">
                     <div className="clx-worth-pros">
                       <h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>Pros</h3>
@@ -810,8 +907,13 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
 
             {/* ── How to redeem — placed right before the action zone (kept in sync with HowTo schema) ── */}
             <section aria-labelledby="how-to-redeem-heading">
-              <h2 id="how-to-redeem-heading">How to Redeem This {deal.provider || "Udemy"} Coupon</h2>
-              <p className="clx-sec-intro">Four steps, roughly two minutes. The discount travels with our link, so there is no code to copy and paste.</p>
+              <h2 id="how-to-redeem-heading">How to Redeem This {providerName} Coupon Code (Step by Step)</h2>
+              <p className="clx-sec-intro">
+                Four steps, roughly two minutes.{" "}
+                {couponLinkCarriesCode(deal.url, couponCode)
+                  ? "The discount travels with our link, so the coupon applies automatically — no code to type."
+                  : "Copy the coupon code shown above and paste it into the coupon field at checkout."}
+              </p>
               <ol className="clx-steps">
                 {howToSteps.map((s, i) => (
                   <li key={i}>
@@ -824,8 +926,8 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 ))}
               </ol>
               <p className="clx-warningbox">
-                <strong>Important:</strong> this coupon may not function properly in private/incognito browsing mode. Please use a standard browser window and consider temporarily disabling any ad blockers or VPN services.
-                {deal.provider === "Udemy" ? <> If the Udemy app opens instead of the browser, switch to a browser tab — Udemy does not support coupon codes inside its mobile app.</> : null}
+                <strong>If the discount does not appear:</strong> open the link in a standard browser window (not incognito/private mode) and temporarily pause extensions that block redirect or coupon links.
+                {deal.provider === "Udemy" ? <> If the Udemy app opens instead of your browser, switch to a browser tab — Udemy does not support coupon codes inside its mobile app.</> : null}
               </p>
               <a href={deal.url} target="_blank" rel="noopener noreferrer nofollow" className="clx-enroll clx-cta-inline" aria-label={`Get the ${discountPct > 0 ? `${discountPct}% off` : "discounted"} coupon code for ${deal.title} on ${deal.provider || "Udemy"}`}>
                 <span className="clx-enroll-text">
@@ -837,7 +939,7 @@ export default function DealPage({ deal, relatedDeals = [], instructorImages = {
                 </span>
               </a>
               <p className="clx-steps-foot">
-                Prefer screenshots? Follow our full <a href="/how-to-redeem-coupon/">how to redeem a Udemy coupon</a> guide. Curious how each code gets confirmed? Read <a href="/how-we-test-and-verify-udemy-coupons/">how we test and verify Udemy coupons</a>.
+                Prefer screenshots? Follow our full <a href="/how-to-redeem-coupon/">how to redeem a Udemy coupon</a> guide.
               </p>
             </section>
 
