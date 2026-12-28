@@ -24,19 +24,19 @@ export const POST_SPECS = {
     keyword: 'RAG',
     lines: ['Best RAG Courses', 'on Udemy'],
     category: 'GENERATIVE AI',
-    kicker: 'TECHNICAL ANALYSIS \u00b7 8 PICKS',
+    kicker: '10 COURSES \u00b7 2027 EDITION',
   },
   'top-10-best-langchain-courses-udemy': {
     keyword: 'CHAIN',
-    lines: ['LangChain Courses', 'Ranked by Engineers'],
+    lines: ['LangChain Courses', '15 Picks Ranked'],
     category: 'GENERATIVE AI',
-    kicker: 'LANGGRAPH \u00b7 RAG \u00b7 MCP',
+    kicker: '2027 GUIDE \u00b7 LIVE COURSE DATA',
   },
   'best-langchain-langgraph-courses-udemy-2026-rag-agents-production': {
-    keyword: 'LANG',
-    lines: ['LangChain &', 'LangGraph Courses'],
+    keyword: 'GRAPH',
+    lines: ['LangGraph &', 'Production RAG'],
     category: 'GENERATIVE AI',
-    kicker: 'RAG \u00b7 AGENTS \u00b7 PRODUCTION',
+    kicker: '8 COURSES \u00b7 2027 EDITION',
   },
   'best-prompt-engineering-courses-udemy-2026': {
     keyword: 'PROMPT',
@@ -92,7 +92,7 @@ export const POST_SPECS = {
     keyword: 'MCP',
     lines: ['MCP Courses', 'on Udemy'],
     category: 'AI AGENTS',
-    kicker: 'MODEL CONTEXT PROTOCOL',
+    kicker: '10 COURSES \u00b7 MCPA GUIDE',
   },
   'model-context-protocol-mcp-agentic-ai': {
     keyword: 'PROTO',
@@ -122,7 +122,7 @@ export const POST_SPECS = {
     keyword: 'N8N',
     lines: ['n8n Courses', 'on Udemy'],
     category: 'AUTOMATION',
-    kicker: 'WORKFLOW AUTOMATION \u00b7 2026',
+    kicker: 'WORKFLOW AUTOMATION \u00b7 2027',
   },
   'openclaw-courses-udemy': {
     keyword: 'OPENCLAW',
@@ -246,9 +246,9 @@ export const POST_SPECS = {
   },
   'best-sql-courses-2026': {
     keyword: 'SQL',
-    lines: ['SQL Courses', 'on Udemy'],
+    lines: ['Best SQL Courses', 'on Udemy 2027'],
     category: 'DATA',
-    kicker: 'MYSQL \u00b7 POSTGRES \u00b7 DESIGN',
+    kicker: '15 PICKS \u00b7 TRACKED DATA',
   },
   'best-power-bi-course-on-udemy': {
     keyword: 'PBI',
@@ -296,15 +296,15 @@ export const POST_SPECS = {
   },
   'best-react-nextjs-courses-2026': {
     keyword: 'REACT',
-    lines: ['React & Next.js', 'Courses on Udemy'],
+    lines: ['Best React & Next.js', 'Courses for 2027'],
     category: 'FRONTEND',
-    kicker: 'DEVELOPER ROADMAP 2026',
+    kicker: '12 PICKS \u00b7 TRACKED DATA',
   },
   'top-10-python-courses-on-udemy': {
-    keyword: 'PY',
-    lines: ['Python Courses', 'on Udemy'],
+    keyword: 'TOP 10',
+    lines: ['Best Python Courses', 'on Udemy 2027'],
     category: 'DEVELOPMENT',
-    kicker: 'TOP 10 \u00b7 RANKED 2026',
+    kicker: 'RANKED \u00b7 LIVE CATALOGUE DATA',
   },
   'best-data-structures-algorithms-udemy-2026': {
     keyword: 'DSA',
@@ -351,10 +351,10 @@ export const POST_SPECS = {
     kicker: 'GOOGLE GEMINI \u00b7 RESEARCH',
   },
   'best-excel-courses-on-udemy': {
-    keyword: 'XLSX',
-    lines: ['Excel Courses', 'on Udemy'],
+    keyword: 'EXCEL',
+    lines: ['Best Excel Courses', 'on Udemy 2027'],
     category: 'PRODUCTIVITY',
-    kicker: '15 PICKS \u00b7 RANKED',
+    kicker: '15 PICKS \u00b7 TRACKED DATA',
   },
   'best-business-courses-udemy-2026': {
     keyword: 'BIZ',
@@ -413,10 +413,10 @@ export const POST_SPECS = {
     kicker: 'ED DONNER \u00b7 8-COURSE PATH',
   },
   'best-udemy-courses-2026': {
-    keyword: 'TOP 70',
-    lines: ['Best Udemy Courses', 'Ranked for 2026'],
+    keyword: 'TOP 50',
+    lines: ['Best Udemy Courses', 'Ranked for 2027'],
     category: 'BUYER GUIDE',
-    kicker: '70 COURSES \u00b7 REAL STUDENT DATA',
+    kicker: '50 COURSES \u00b7 REAL STUDENT DATA',
   },
   'how-to-get-udemy-courses-for-free': {
     keyword: '$0',
