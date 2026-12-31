@@ -1,6 +1,7 @@
 ﻿---
 import Layout from "../layouts/Layout.astro";
 import CouponGrid from "../components/CouponGrid.astro";
+import WideDealCard from "../components/WideDealCard.astro";
 import { readDeals } from "../lib/store";
 import { toISODateWIB, formatDateWIB } from "../lib/date";
 import { slugifyCategory, slugifyTopic } from "../lib/utils";
@@ -19,13 +20,12 @@ const sortedDeals = [...activeDeals].sort((a, b) => new Date(b.updatedAt ?? b.cr
 
 const last24h = allDeals.filter((d) => { const t = new Date(d.updatedAt ?? d.createdAt ?? 0).getTime(); return now.getTime() - t < 24 * 3600000; }).length;
 
-// Fresh grid mirrors CourseDuck's "Recently updated", but one instructor
-// rarely drops six coupons in a day — spread the picks across educators so
-// the row reads as a real batch, then fill any remaining slots by recency.
+// Fresh grid matches coursespeak-astro's "Latest coupon codes" (3 cards + 1 wide card),
+// spread across instructors so one educator rarely fills the whole batch.
 const freshPicks: typeof sortedDeals = [];
 const freshInstructors = new Set<string>();
 for (const d of sortedDeals) {
-  if (freshPicks.length >= 6) break;
+  if (freshPicks.length >= 4) break;
   const first = parseInstructors(d.instructor)[0];
   if (!first || !freshInstructors.has(first)) {
     freshPicks.push(d);
@@ -33,10 +33,12 @@ for (const d of sortedDeals) {
   }
 }
 for (const d of sortedDeals) {
-  if (freshPicks.length >= 6) break;
+  if (freshPicks.length >= 4) break;
   if (!freshPicks.includes(d)) freshPicks.push(d);
 }
-const latestSix = freshPicks;
+const latestFour = freshPicks;
+const latestSmall = latestFour.slice(0, 3);
+const latestBig = latestFour[3];
 
 // Homepage headline counts show the FULL catalog (every coupon we track),
 // not just non-expired ones. Discount math below still uses LIVE deals
@@ -224,7 +226,7 @@ const jsonLd = {
     { "@type": "Organization", "@id": "https://courseswyn.com/#organization", "name": "CoursesWyn", "url": "https://courseswyn.com", "logo": { "@type": "ImageObject", "url": "https://courseswyn.com/logo.svg", "width": 200, "height": 60 }, "sameAs": ["https://x.com/CoursesWyn", "https://www.facebook.com/CoursesWyn", "https://medium.com/@coursewyn"], "description": `Verified Udemy coupons with savings up to ${maxDiscountPct}%, refreshed daily.` },
     { "@type": "WebPage", "@id": "https://courseswyn.com/#webpage", "url": "https://courseswyn.com", "name": pageTitle, "description": pageDescription, "author": { "@id": "https://courseswyn.com/author/andrew-derek/#person" }, "isPartOf": { "@id": "https://courseswyn.com/#website" }, "dateModified": toISODateWIB(new Date()), "datePublished": toISODateWIB(new Date()), "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["h1", ".sx-sub"] }, "inLanguage": "en-US" },
     { "@type": "BreadcrumbList", "itemListElement": [{ "@type": "ListItem", "position": 1, "name": "Home", "item": "https://courseswyn.com" }] },
-    { "@type": "ItemList", "numberOfItems": latestSix.length, "itemListElement": latestSix.slice(0, 10).map((d, i) => ({ "@type": "ListItem", "position": i + 1, "item": { "@type": "Course", "name": clean(d.title), "url": "https://courseswyn.com/coupon/" + d.slug, "description": clean(d.description), "provider": { "@type": "Organization", "name": d.provider || "Udemy", "sameAs": "https://www.udemy.com" }, "offers": { "@type": "Offer", "price": d.price && d.price > 0 ? d.price : (d.originalPrice || 0), "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://courseswyn.com/coupon/" + d.slug } } })) },
+    { "@type": "ItemList", "numberOfItems": latestFour.length, "itemListElement": latestFour.slice(0, 10).map((d, i) => ({ "@type": "ListItem", "position": i + 1, "item": { "@type": "Course", "name": clean(d.title), "url": "https://courseswyn.com/coupon/" + d.slug, "description": clean(d.description), "provider": { "@type": "Organization", "name": d.provider || "Udemy", "sameAs": "https://www.udemy.com" }, "offers": { "@type": "Offer", "price": d.price && d.price > 0 ? d.price : (d.originalPrice || 0), "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://courseswyn.com/coupon/" + d.slug } } })) },
     { "@type": "FAQPage", "@id": "https://courseswyn.com#faq", "mainEntity": faqs.map((f) => ({ "@type": "Question", "name": f.q, "acceptedAnswer": { "@type": "Answer", "text": f.a } })) },
   ]
 };
@@ -423,6 +425,11 @@ const whyCards = [
   .hp-topic:hover { border-color: var(--brand); color: var(--brand); }
   .hp-topic span { color: var(--muted); font-weight: 600; }
 
+  /* ── Latest coupons: 3 cards + one wide feature card ── */
+  .hp-latest-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  @media (max-width: 900px) { .hp-latest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .hp-latest-grid { grid-template-columns: 1fr; } }
+
   /* ── Section headings ── */
   .dh-tsec { font-size: 1.75rem; font-weight: 800; margin: 0 0 0.8rem; color: #f2f4f6; line-height: 1.25; }
   .dh-tsec span { color: #A9C7FF; }
@@ -490,9 +497,14 @@ const whyCards = [
         <h2 class="dh-tsec">Fresh <span style={{ color: "var(--brand)" }}>Udemy Coupon Drops</span></h2>
         <p class="lg-sub">Re-verified against Udemy — {last24h} added in the last 24 hours. Claim one before the redemption cap runs out.</p>
       </div>
-      <div class="grid">
-        {latestSix.map((deal, i) => (<CouponGrid deal={deal} eager={i < 3} priority={i < 3} />))}
+      <div class="hp-latest-grid">
+        {latestSmall.map((deal, i) => (<CouponGrid deal={deal} eager={i < 3} priority={i < 3} />))}
       </div>
+      {latestBig && (
+        <div style={{ marginTop: "1.5rem" }}>
+          <WideDealCard deal={latestBig} />
+        </div>
+      )}
       <div style={{ textAlign: "center", marginTop: "1.5rem" }}><a href="/udemy-coupons-today/" class="lg-link">See today's batch →</a></div>
     </div>
   </section>

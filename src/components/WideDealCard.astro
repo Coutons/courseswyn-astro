@@ -1,0 +1,254 @@
+---
+import { Image } from 'astro:assets';
+import { createInstructorSlug, parseInstructors } from '../lib/instructors';
+import { slugifyCategory, slugifyTopic } from '../lib/utils';
+import { formatDateWIB } from '../lib/date';
+import instructorDirectory from '../data/instructorCounts.json';
+import instructorProfiles from '../data/instructors.json';
+import coupons from '../data/coupons.json';
+
+const { deal } = Astro.props;
+
+function formatStudents(n: number) {
+  if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  return String(n);
+}
+
+const title = String(deal.title || '')
+  .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;|&#8217;/g, "'")
+  .replace(/&ndash;|&#8211;/g, ' & ').replace(/\s{2,}/g, ' ').trim();
+const desc = String(deal.description || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+
+const p = typeof deal.price === 'number' && isFinite(deal.price) && deal.price > 0 ? deal.price : 0;
+const opRaw = typeof deal.originalPrice === 'number' && isFinite(deal.originalPrice) ? deal.originalPrice : 0;
+const op = opRaw > p ? opRaw : 0;
+const isFree = p === 0;
+const r = typeof deal.rating === 'number' && isFinite(deal.rating) ? deal.rating : null;
+const s = typeof deal.students === 'number' && isFinite(deal.students) && deal.students > 0 ? deal.students : null;
+
+const instructorsList = deal.instructor ? parseInstructors(String(deal.instructor)) : [];
+const firstInstructor = (instructorsList[0] ?? String(deal.instructor || '').split(/[,&]/)[0]?.trim() ?? '').trim();
+const instructorSlug = firstInstructor ? createInstructorSlug(firstInstructor) : '';
+const slugCandidates: string[] = [];
+if (instructorSlug) slugCandidates.push(instructorSlug);
+if (instructorSlug && /\s*\|\s*/.test(firstInstructor)) {
+  const parts = firstInstructor.split(/\s*\|\s*/).map((part) => part.trim()).filter(Boolean);
+  if (parts.length >= 2) slugCandidates.push(createInstructorSlug(parts.reverse().join(' | ')));
+}
+const titleRegex = /^(?:dr|mr|mrs|ms|miss|prof|professor|sir|ir)-/;
+const altSlugCandidates = slugCandidates.map((slug) => slug.replace(titleRegex, ''));
+const instructorCourseCount = instructorSlug
+  ? coupons.filter((d) => {
+      const instructors = parseInstructors(String(d.instructor || ''));
+      const dealSlugs = instructors.flatMap((name) =>
+        [name, ...name.split(/\s*[|,+&;]\s*/)]
+          .filter((part) => part.length > 2)
+          .map((n) => createInstructorSlug(n.trim()))
+      );
+      const dealCandidates = new Set<string>(dealSlugs);
+      dealSlugs.forEach((slug) => {
+        if (titleRegex.test(slug)) dealCandidates.add(slug.replace(titleRegex, ''));
+      });
+      return [...slugCandidates, ...altSlugCandidates].some((slug) => dealCandidates.has(slug));
+    }).length
+  : 0;
+type DirEntry = { name?: string; count?: number; image?: string };
+const dirEntries = instructorDirectory as unknown as Record<string, DirEntry>;
+const profileEntries = instructorProfiles as unknown as Record<string, DirEntry>;
+const dirEntry = slugCandidates.concat(altSlugCandidates).reduce<DirEntry | undefined>((acc, slug) => acc ?? dirEntries[slug], undefined);
+const profileEntry = slugCandidates.concat(altSlugCandidates).reduce<DirEntry | undefined>((acc, slug) => acc ?? profileEntries[slug], undefined);
+const instructorImg = (deal as any).instructorImage || profileEntry?.image || dirEntry?.image || '';
+const instructorCount = typeof (deal as any).instructorCourses === 'number' ? (deal as any).instructorCourses : instructorCourseCount;
+const instructorHref = instructorSlug ? `/instructor/${instructorSlug}/` : '';
+const instructorInitials = firstInstructor.split(/\s+/).map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
+
+const catName = String(deal.category || '').trim();
+const subName = String(deal.subcategory || '').trim();
+const catHref = catName ? `/categories/${slugifyCategory(catName)}/` : '';
+const topicHref = subName ? `/topics/${slugifyTopic(subName)}/` : '';
+
+const updatedRaw = deal.updatedAt || deal.createdAt;
+const updatedISO = (() => {
+  if (!updatedRaw) return '';
+  const t = new Date(updatedRaw);
+  return isNaN(t.getTime()) ? '' : t.toISOString();
+})();
+const updatedLabel = updatedISO
+  ? formatDateWIB(updatedISO, { month: 'short', day: 'numeric', year: 'numeric' })
+  : '';
+
+const dealUrl = `/coupon/${deal.slug}/`;
+const extUrl = String(deal.url || dealUrl).trim() || dealUrl;
+const isExternal = extUrl !== dealUrl;
+const lang = String(deal.language || '').trim();
+---
+
+<article class="wd-card" itemscope itemtype="https://schema.org/Course">
+  <div class="wd-media">
+    <a href={dealUrl} aria-label={title} tabindex="-1">
+      {deal.image ? (
+        <Image
+          src={deal.image}
+          alt={title}
+          width={480}
+          height={270}
+          inferSize={false}
+          loading="lazy"
+          decoding="async"
+          itemprop="image"
+        />
+      ) : (
+        <span class="wd-media-fallback" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </span>
+      )}
+    </a>
+    {isFree ? (
+      <span class="wd-badge">100% OFF</span>
+    ) : op > p ? (
+      <span class="wd-badge">{Math.round(100 - (p / op) * 100)}% OFF</span>
+    ) : null}
+  </div>
+
+  <div class="wd-body">
+    {firstInstructor && (
+      <div class="wd-ins">
+        {instructorHref ? (
+          <a href={instructorHref} class="wd-ins-avatar" aria-label={firstInstructor} tabindex="-1">
+            {instructorImg ? (
+              <img src={instructorImg} alt={firstInstructor} width="36" height="36" loading="lazy" decoding="async" />
+            ) : (
+              <span>{instructorInitials}</span>
+            )}
+          </a>
+        ) : (
+          <span class="wd-ins-avatar" aria-hidden="true">
+            {instructorImg ? (
+              <img src={instructorImg} alt="" width="36" height="36" loading="lazy" decoding="async" />
+            ) : (
+              <span>{instructorInitials}</span>
+            )}
+          </span>
+        )}
+        <div class="wd-ins-text">
+          {instructorHref ? (
+            <a href={instructorHref} class="wd-ins-name">{firstInstructor}</a>
+          ) : (
+            <span class="wd-ins-name">{firstInstructor}</span>
+          )}
+          <span class="wd-ins-sub">
+            {instructorCount > 0 ? `${instructorCount} course${instructorCount === 1 ? '' : 's'}` : 'Udemy instructor'}
+            {lang ? ` · ${lang}` : ''}
+          </span>
+        </div>
+        {updatedISO && <span class="wd-checked">Updated <time datetime={updatedISO}>{updatedLabel}</time></span>}
+      </div>
+    )}
+
+    <h3 class="wd-title" itemprop="name"><a href={dealUrl}>{title}</a></h3>
+    {desc && <p class="wd-desc">{desc}</p>}
+
+    {(catHref || topicHref) && (
+      <div class="wd-cats">
+        {catHref && <a href={catHref}>{catName}</a>}
+        {topicHref && subName && subName !== catName && <a href={topicHref} class="wd-topic">{subName}</a>}
+      </div>
+    )}
+
+    <div class="wd-meta">
+      {r !== null ? (
+        <span class="wd-rating" aria-label={`Rated ${r.toFixed(1)} out of 5`}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          {r.toFixed(1)} <em>(Udemy)</em>
+        </span>
+      ) : (
+        <span class="wd-muted">No rating</span>
+      )}
+      <span class="wd-dot">·</span>
+      <span>{s !== null ? `${formatStudents(s)} students` : 'Students n/a'}</span>
+      <span class="wd-dot">·</span>
+      <span>{deal.duration || 'Duration n/a'}</span>
+    </div>
+
+    <div class="wd-foot">
+      <div class="wd-price">
+        {isFree ? <span class="wd-free">FREE</span> : <span class="wd-now">${p.toFixed(2)}</span>}
+        {op > p && <s class="wd-was">${op.toFixed(2)}</s>}
+      </div>
+      <a
+        href={extUrl}
+        class="wd-cta"
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'sponsored noopener noreferrer nofollow' : undefined}
+        aria-label={`${isFree ? 'Enroll for free' : 'Get coupon'} for ${title}`}
+      >{isFree ? 'Enroll for Free' : 'Get Coupon'}</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .wd-card {
+    display: grid;
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .wd-card:hover {
+    border-color: rgba(169, 199, 255, 0.35);
+    box-shadow: 0 12px 32px -8px rgba(169, 199, 255, 0.18);
+  }
+  .wd-media { position: relative; background: var(--bg-secondary); display: flex; align-items: stretch; }
+  .wd-media a { display: block; width: 100%; height: 100%; }
+  .wd-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wd-media-fallback { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 100%; aspect-ratio: 16 / 9; color: var(--muted); }
+  .wd-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: var(--destructive); color: #fff;
+    font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em;
+    padding: 5px 10px; border-radius: 6px;
+  }
+  .wd-body { padding: 1.3rem 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+
+  .wd-ins { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+  .wd-ins-avatar { width: 36px; height: 36px; flex-shrink: 0; border-radius: 6px; overflow: hidden; display: block; border: 1px solid var(--border); background: var(--brand-soft); }
+  .wd-ins-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wd-ins-avatar span { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; color: var(--brand); }
+  .wd-ins-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .wd-ins-name { font-size: 0.9rem; font-weight: 700; color: var(--text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  a.wd-ins-name:hover { color: var(--brand); }
+  .wd-ins-sub { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wd-checked { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+
+  .wd-title { margin: 0; font-size: 1.1rem; font-weight: 800; line-height: 1.35; }
+  .wd-title a { color: var(--text); text-decoration: none; }
+  .wd-title a:hover { color: var(--brand); }
+  .wd-desc { margin: 0; font-size: 0.86rem; line-height: 1.6; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  .wd-cats { display: flex; gap: 0.4rem; flex-wrap: wrap; font-size: 0.74rem; font-weight: 700; }
+  .wd-cats a { color: var(--muted); text-decoration: none; }
+  .wd-cats a:hover { color: var(--brand); text-decoration: underline; }
+  .wd-cats .wd-topic { color: var(--brand); background: var(--brand-soft); border: 1px solid rgba(169, 199, 255, 0.3); padding: 2px 8px; border-radius: 999px; }
+
+  .wd-meta { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+  .wd-rating { display: inline-flex; align-items: center; gap: 4px; color: var(--brand); font-weight: 700; }
+  .wd-rating em { font-style: normal; font-weight: 500; font-size: 0.72rem; color: var(--muted); }
+  .wd-muted { font-style: italic; }
+  .wd-dot { opacity: 0.5; }
+
+  .wd-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: 0.6rem; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .wd-price { display: flex; align-items: baseline; gap: 0.5rem; }
+  .wd-free { font-size: 1.25rem; font-weight: 800; color: var(--stamp); }
+  .wd-now { font-size: 1.25rem; font-weight: 800; color: var(--brand); }
+  .wd-was { font-size: 0.85rem; color: var(--muted); }
+  .wd-cta { padding: 0.6rem 1.4rem; border-radius: 8px; background: var(--brand-gradient); color: #0a0b0d; font-size: 0.85rem; font-weight: 800; text-decoration: none; white-space: nowrap; transition: filter 0.2s ease; }
+  .wd-cta:hover { filter: brightness(1.1); }
+
+  @media (max-width: 760px) {
+    .wd-card { grid-template-columns: 1fr; }
+    .wd-checked { display: none; }
+  }
+</style>

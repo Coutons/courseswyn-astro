@@ -16,7 +16,7 @@
   <a href="https://github.com/Coutons/courseswyn-astro/commits/main"><img src="https://img.shields.io/github/last-commit/Coutons/courseswyn-astro?style=flat&label=Updated" alt="Last Commit"></a>
   <a href="https://github.com/Coutons/courseswyn-astro/actions/workflows/deploy.yml"><img src="https://github.com/Coutons/courseswyn-astro/actions/workflows/deploy.yml/badge.svg" alt="Deploy"></a>
   <a href="https://courseswyn.com"><img src="https://img.shields.io/badge/Lighthouse-95%2B-38B2AC?style=flat&logo=lighthouse" alt="Lighthouse"></a>
-  <a href="https://astro.build"><img src="https://img.shields.io/badge/Astro_7.4-FF5D01?style=flat&logo=astro&logoColor=white" alt="Astro"></a>
+  <a href="https://astro.build"><img src="https://img.shields.io/badge/Astro_7.5-FF5D01?style=flat&logo=astro&logoColor=white" alt="Astro"></a>
 </p>
 
 ---
@@ -53,7 +53,7 @@
 
 [CoursesWyn](https://courseswyn.com) is an independent platform providing **verified Udemy promo codes**, **expert course reviews**, and **structured career roadmaps**. Every coupon is manually tested before publishing — expired deals are purged within 4 hours.
 
-- **1,536 verified coupons** — manually verified, updated daily with 100% OFF and limited-time discounts
+- **1,556 verified coupons** — manually verified, updated daily with 100% OFF and limited-time discounts
 - **74 in-depth expert reviews** — opinionated audits covering AI engineering, agentic AI, web development, cloud computing, Power BI, data science, and business
 - **12 categories** — browse by topic at [courseswyn.com/categories](https://courseswyn.com/categories)
 - **337 instructor profiles** — top-rated educators with curated course collections at [courseswyn.com/instructors](https://courseswyn.com/instructors)
@@ -197,7 +197,7 @@ Browse all 12 categories at [courseswyn.com/categories](https://courseswyn.com/c
 
 | Metric | Value |
 |---|---|
-| Active Coupons | 1,536 in catalogue, checked daily |
+| Active Coupons | 1,556 in catalogue, checked daily |
 | Expert Reviews | 74 in-depth audits |
 | Instructor Profiles | 337 ranked |
 | Course Categories | 12 topics |
@@ -334,7 +334,7 @@ CoursesWyn. His verifiable profiles and working methods:
 
 ## License
 
-© 2026 CoursesWyn. All Rights Reserved.
+© 2027 CoursesWyn. All Rights Reserved.
 
 This repository is **not open source**. It is shared for educational and
 transparency purposes only. **Cloning, copying, or redistributing** this
